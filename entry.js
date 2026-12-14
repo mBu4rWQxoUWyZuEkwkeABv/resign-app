@@ -33,6 +33,8 @@ function start() {
   frame.src = target.href;
   document.body.prepend(frame);
   document.querySelector('button').onclick = () => { document.querySelector('details').hidden = true; };
+  // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
+  setTimeout(() => { const d = document.querySelector('details'); if (d && !d.open) d.hidden = true; }, 4000);
 }
 
 start();
