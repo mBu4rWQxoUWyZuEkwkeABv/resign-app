@@ -1,6 +1,6 @@
 // 登録したフォルダごとに保存先を分ける。台の印を含む住所やアプリ本体は保存しない。
 const scope = self.registration.scope;
-const cacheName = 'resign-entry-' + scope;
+const cacheName = 'resign-entry-2-' + scope;
 const page = new URL('index.html', scope).href;
 const files = ['index.html', '../entry.js', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
