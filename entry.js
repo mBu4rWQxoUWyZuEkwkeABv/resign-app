@@ -33,8 +33,16 @@ function start() {
   frame.src = target.href;
   document.body.prepend(frame);
   document.querySelector('button').onclick = () => { document.querySelector('details').hidden = true; };
-  // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
-  setTimeout(() => { const d = document.querySelector('details'); if (d && !d.open) d.hidden = true; }, 4000);
+  const panel = document.querySelector('details');
+  if (app === 'uketsuke') {
+    // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
+    setTimeout(() => { if (panel && !panel.open) panel.hidden = true; }, 4000);
+  } else {
+    // お客様の入口：ふだんは何も出さない。8秒たっても中が読み込めない時だけ「うまく表示されない時」を出す。
+    let loaded = false;
+    frame.addEventListener('load', () => { loaded = true; });
+    setTimeout(() => { if (panel && !loaded) panel.hidden = false; }, 8000);
+  }
 }
 
 start();
