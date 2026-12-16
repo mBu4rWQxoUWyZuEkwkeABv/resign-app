@@ -23,8 +23,12 @@ function start() {
     if (/^[a-f0-9]{40}$/.test(t)) target.searchParams.set('t', t);
   }
 
+  // 第36弾その91：スタッフ用だけ、押された時刻を tap で渡す（白い画面の秒数を測るため）。お客様の入口には付けない。
+  // 「直接開く」の道には付けない（後で押されると、待った時間まで数えてしまうため）。
+  const open = new URL(target.href);
+  if (app === 'uketsuke') open.searchParams.set('tap', String(Date.now()));
   if (opening[app] === '直接') {
-    location.replace(target.href);
+    location.replace(open.href);
     return;
   }
   // Google側のログイン画面は外から判定できないため、同じ行き先を直接開く道も残す。
@@ -33,11 +37,19 @@ function start() {
   frame.title = document.title;
   frame.allow = 'camera; clipboard-write';
   frame.referrerPolicy = 'no-referrer';
-  frame.src = target.href;
+  frame.src = open.href;
   document.body.prepend(frame);
   document.querySelector('button').onclick = () => { document.querySelector('details').hidden = true; };
-  // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
-  setTimeout(() => { const d = document.querySelector('details'); if (d && !d.open) d.hidden = true; }, 4000);
+  const panel = document.querySelector('details');
+  if (app === 'uketsuke') {
+    // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
+    setTimeout(() => { if (panel && !panel.open) panel.hidden = true; }, 4000);
+  } else {
+    // お客様の入口：ふだんは何も出さない。8秒たっても中が読み込めない時だけ「うまく表示されない時」を出す。
+    let loaded = false;
+    frame.addEventListener('load', () => { loaded = true; });
+    setTimeout(() => { if (panel && !loaded) panel.hidden = false; }, 8000);
+  }
 }
 
 start();
