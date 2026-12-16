@@ -20,8 +20,12 @@ function start() {
     if (query.get('b') === '1') target.searchParams.set('b', '1');
   }
 
+  // 第36弾その91：スタッフ用だけ、押された時刻を tap で渡す（白い画面の秒数を測るため）。お客様の入口には付けない。
+  // 「直接開く」の道には付けない（後で押されると、待った時間まで数えてしまうため）。
+  const open = new URL(target.href);
+  if (app === 'uketsuke') open.searchParams.set('tap', String(Date.now()));
   if (opening[app] === '直接') {
-    location.replace(target.href);
+    location.replace(open.href);
     return;
   }
   // Google側のログイン画面は外から判定できないため、同じ行き先を直接開く道も残す。
@@ -30,7 +34,7 @@ function start() {
   frame.title = document.title;
   frame.allow = 'camera; clipboard-write';
   frame.referrerPolicy = 'no-referrer';
-  frame.src = target.href;
+  frame.src = open.href;
   document.body.prepend(frame);
   document.querySelector('button').onclick = () => { document.querySelector('details').hidden = true; };
   const panel = document.querySelector('details');
