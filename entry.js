@@ -1,5 +1,5 @@
 // 「直接」に変えると、入口からそのままアプリへ移る。
-const opening = { uketsuke: '埋め込み', zaiko: '埋め込み' };
+const opening = { uketsuke: '埋め込み', zaiko: '埋め込み', hanei: '直接' };  // 反映係は埋め込めないので直接開く
 const kinkoUrl = 'https://script.google.com/a/macros/resign-co.com/s/AKfycbz6gqixfiY-SdmP3r40soFOjdtkroOuHBhCZyOSbm6K-XpvMQdCeYx-z5XJVEMGU4ug/exec';
 
 function start() {
