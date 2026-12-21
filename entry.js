@@ -28,7 +28,16 @@ function start() {
   const open = new URL(target.href);
   if (app === 'uketsuke') open.searchParams.set('tap', String(Date.now()));
   if (opening[app] === '直接') {
-    location.replace(open.href);
+    // ホーム画面のアイコンから開いた時だけ移る。Chromeのタブで開いた時は、ここに留まってホーム画面に追加できるようにする。
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (installed) {
+      location.replace(open.href);
+      return;
+    }
+    const panel = document.querySelector('details');
+    panel.open = true;
+    panel.querySelector('summary').textContent = '右上の「︙」→「ホーム画面に追加」→「インストール」';
+    document.querySelector('button').onclick = () => { panel.hidden = true; };
     return;
   }
   // Google側のログイン画面は外から判定できないため、同じ行き先を直接開く道も残す。
