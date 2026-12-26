@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="パシャ試し">
-  <meta name="ban" content="2-5">
+  <meta name="ban" content="2-6">
   <title>パシャ帳 つなぎの試し</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icon-180.png">
@@ -50,15 +50,23 @@
     #c-m { margin:0; font-weight:bold; font-size:16px; line-height:1.4 } #c-m.ng { color:#b3261e }
     #c-form label { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:center; font-weight:900; font-size:17px }
     #c-form input { width:100%; height:54px; border:3px solid #1d2f4f; background:#fff; font-weight:900; font-size:24px }
-    #c-form #c-date { -webkit-appearance:none; appearance:none; min-width:0; max-width:100%; display:flex; align-items:center }
-    #c-date::-webkit-date-and-time-value { text-align:left }
+    /* 日付は、端末の細い字のままだと見えにくいので、金額と同じ太い字を自分で出し、その上に見えない日付の欄を重ねる */
+    #c-day { position:relative; height:54px; border:3px solid #1d2f4f; border-radius:10px; background:#fff; display:flex; align-items:center; padding:0 10px; overflow:hidden }
+    #c-day:focus-within { outline:3px solid #ffd23f }
+    #c-show { font:900 30px sans-serif; white-space:nowrap } #c-show.none { font-size:19px; color:#b3261e }
+    #c-form #c-date { position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; cursor:pointer }
+    #c-date::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; cursor:pointer }
+    #c-hint { position:absolute; right:8px; bottom:8px; background:#1d2f4fcc; color:#fff; font-size:13px; font-weight:bold; border-radius:8px; padding:4px 9px }
+    #zoom { position:fixed; inset:0; z-index:9; background:#111; display:grid; grid-template-rows:minmax(0,1fr) auto; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+    #z-box { overflow:auto; -webkit-overflow-scrolling:touch } #z-img { display:block; margin:auto }
+    #zoom .row { padding:10px 12px }
     #c-form #c-total { font-size:30px }
     #c-form .row button:not(.main) { border:2px solid #1d2f4f }
   </style>
 </head>
 <body>
 <main>
-  <h1>パシャ帳　つなぎの試し 2の5</h1>
+  <h1>パシャ帳　つなぎの試し 2の6</h1>
   <p id="who"></p>
   <button id="shot" class="main">レシートを撮る</button>
   <div class="row">
@@ -81,16 +89,20 @@
 </div>
 
 <div id="check" role="dialog" aria-modal="true" aria-label="確かめる" hidden>
-  <div id="c-pic"><img id="c-img" alt="撮ったレシート"></div>
+  <div id="c-pic" role="button" tabindex="0" aria-label="写真を大きく見る"><img id="c-img" alt="撮ったレシート"><span id="c-hint">押すと大きく見える</span></div>
   <div id="c-form">
     <p id="c-m" role="status"></p>
     <label>金額<input id="c-total" inputmode="numeric" autocomplete="off"></label>
-    <label>日付<input id="c-date" type="date"></label>
+    <label>日付<span id="c-day"><b id="c-show"></b><input id="c-date" type="date"></span></label>
     <div class="row"><button id="c-del">入れない</button><button id="c-in">ログインする</button><button id="c-ok" class="main">これで確定</button></div>
   </div>
 </div>
-<script src="./kamera.js?v=2-5"></script>
-<script src="./yomu.js?v=2-5"></script>
-<script src="./tsunagi.js?v=2-5"></script>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="写真を大きく見る" hidden>
+  <div id="z-box"><img id="z-img" alt="撮ったレシート"></div>
+  <div class="row"><button id="z-orig">元の写真を見る</button><button id="z-x" class="main">とじる</button></div>
+</div>
+<script src="./kamera.js?v=2-6"></script>
+<script src="./yomu.js?v=2-6"></script>
+<script src="./tsunagi.js?v=2-6"></script>
 </body>
 </html>

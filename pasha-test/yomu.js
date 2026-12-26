@@ -22,7 +22,14 @@ const pick=raw=>{const s=String(raw).normalize('NFC').replace(/￥/g,'¥').repla
 const judge = raw => {
   const text = String(raw || ''), g = pick(text);
   // 手書きは「8年12／月／16／日」のように、数字と年月日が別の行に分かれて読まれる。日付を探す時だけ、つなげて見る
-  const date = g.date || pick(text.replace(/(\d)\s+(?=[年月日])/g, '$1').replace(/([年月])\s+(?=\d)/g, '$1')).date;
+  const joined = text.replace(/(\d)\s+(?=[年月日])/g, '$1').replace(/([年月])\s+(?=\d)/g, '$1');
+  let date = g.date || pick(joined).date;
+  // 「令和8年」の令和が数字に化けて「248年」になることがある。最後の1字が、今年か去年の令和の年の時だけ使う
+  if (!date) {
+    const m = joined.match(/\d*(\d)年(\d{1,2})月(\d{1,2})日/), now = new Date().getFullYear();
+    const year = m && [now, now - 1].find(y => (y - 2018) % 10 === +m[1]);
+    if (year && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) date = year + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  }
   const seven = g.by.includes('¥を7と読んだ');
   // 手書きの領収書によくある決まり文句があり、レジの印字（合計・お釣り・小計）がない物は、手書きとみなす
   const hand = /但|上記.{0,10}(正に|領収|領取|受)/.test(text) && !/合\s*計|小\s*計|釣|つり/.test(text);

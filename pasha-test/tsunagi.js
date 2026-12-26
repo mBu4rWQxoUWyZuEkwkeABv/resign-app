@@ -252,8 +252,34 @@ async function readJob() {
   log('読んだ（' + now.readS + '秒）：金額 ' + (now.g.read || 'なし') + (now.g.why ? ' → 空けた（' + now.g.why + '）' : ' → 入れた（' + now.g.by + '）'), 'ok');
   drawCheck();
 }
+function drawDay() {
+  const d = $('c-date').value;
+  $('c-show').textContent = d ? d.replaceAll('-', '/') : '押して日付を選ぶ';
+  $('c-show').className = d ? '' : 'none';
+}
+// 写真を大きく見る。紙の細い辺が画面の幅の1.6倍になる大きさで出し、指で動かして見る
+let zoomUrl = '';
+function drawZoom(original) {
+  if (zoomUrl) URL.revokeObjectURL(zoomUrl);
+  zoomUrl = URL.createObjectURL(original ? job.original : job.photo);
+  const img = $('z-img'), box = $('z-box');
+  img.onload = () => {
+    const wide = img.naturalWidth > img.naturalHeight, w = wide ? box.clientHeight * .6 * img.naturalWidth / img.naturalHeight : box.clientWidth * 1.3;
+    img.style.width = Math.max(box.clientWidth, Math.min(w, img.naturalWidth * 1.5)) + 'px';
+  };
+  img.src = zoomUrl;
+  $('z-orig').textContent = original ? 'きれいにした写真を見る' : '元の写真を見る';
+  $('z-orig').dataset.on = original ? '1' : '';
+}
+$('c-pic').onclick = () => { if (!job?.photo) return; $('zoom').hidden = false; drawZoom(false); };
+$('c-pic').onkeydown = event => { if (event.key === 'Enter') $('c-pic').click(); };
+$('z-orig').onclick = () => drawZoom(!$('z-orig').dataset.on);
+$('z-x').onclick = () => { $('zoom').hidden = true; $('z-img').removeAttribute('src'); };
+$('c-date').onclick = () => { try { $('c-date').showPicker?.(); } catch (error) { /* 端末が自分で開く */ } };
 function drawCheck() {
   if (!job) return;
+  drawDay();
+  $('c-hint').hidden = !job.photo;
   const s = job.state, need = !alive() && (!login || performance.now() - login.from > 8000) && (s === 'login' || s === 'check');
   const text = need ? 'ログインが要ります。「ログインする」を押してください。'
     : s === 'cut' ? '写真をきれいにしています…' : s === 'login' ? 'ログインを待っています…' : s === 'read' ? '字を読んでいます…' : s === 'save' ? 'ドライブに入れています…'
@@ -277,7 +303,7 @@ $('c-in').onclick = async () => {
 };
 $('c-del').onclick = () => { log('入れずに閉じた'); endJob(); };
 // 入れ始めたら、「入れてください」の赤い字を消す
-$('c-total').oninput = $('c-date').oninput = () => { if (job?.error) { job.error = ''; drawCheck(); } };
+$('c-total').oninput = $('c-date').oninput = $('c-date').onchange = () => { if (job?.error) job.error = ''; drawCheck(); };
 $('c-total').onblur = () => { const n = digits($('c-total').value); $('c-total').value = n ? n.toLocaleString('ja-JP') : ''; };
 $('c-ok').onclick = async () => {
   const now = job, total = digits($('c-total').value), date = $('c-date').value;
@@ -481,7 +507,7 @@ $('clear').onclick = () => { lines = []; store.set(longBox, 'account', null); lo
 
 $('mail').value = store.get(longBox, 'mail') || '';
 drawLog();
-log('開いた（2の5・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
+log('開いた（2の6・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
 comeBack();
 if (CLIENT_ID) loadHelper(); else log('グーグルの登録がまだです。登録が済むと、ログインを押せます。');
 drawState();
