@@ -1,10 +1,10 @@
 // 「直接」に変えると、入口からそのままアプリへ移る。
-const opening = { uketsuke: '埋め込み', zaiko: '埋め込み', hanei: '直接', kinko: '直接' };  // 反映係・金庫は直接開く
+const opening = { uketsuke: '埋め込み', zaiko: '埋め込み', hanei: '直接', kinko: '埋め込み' };  // 反映係は直接開く。金庫は12/26から埋め込み（上の帯を消すため）
 const kinkoUrl = 'https://script.google.com/a/macros/resign-co.com/s/AKfycbz6gqixfiY-SdmP3r40soFOjdtkroOuHBhCZyOSbm6K-XpvMQdCeYx-z5XJVEMGU4ug/exec';
 
-// iPhone・iPad では埋め込むと真っ白になる（12/26 iPhoneで確認。中でGoogleのログインが効かないためと見ている）。受付だけは「直接」にする。
+// iPhone・iPad では埋め込むと真っ白になる（12/26 iPhoneで確認。中でGoogleのログインが効かないためと見ている）。受付と金庫は「直接」にする。
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-if (iphone) opening.uketsuke = '直接';
+if (iphone) opening.uketsuke = opening.kinko = '直接';
 
 function start() {
   const app = document.body.dataset.app;
@@ -49,13 +49,13 @@ function start() {
   link.href = target.href;
   const frame = document.createElement('iframe');
   frame.title = document.title;
-  frame.allow = 'camera; clipboard-write';
+  frame.allow = 'camera; clipboard-write; web-share';
   frame.referrerPolicy = 'no-referrer';
   frame.src = open.href;
   document.body.prepend(frame);
   document.querySelector('button').onclick = () => { document.querySelector('details').hidden = true; };
   const panel = document.querySelector('details');
-  if (app === 'uketsuke') {
+  if (app === 'uketsuke' || app === 'kinko') {
     // 中が出ていれば邪魔なので、4秒で案内を隠す（出ない時はアプリを開き直すとまた出る）。
     setTimeout(() => { if (panel && !panel.open) panel.hidden = true; }, 4000);
   } else {
