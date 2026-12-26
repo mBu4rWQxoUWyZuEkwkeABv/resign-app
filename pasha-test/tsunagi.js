@@ -258,7 +258,7 @@ function drawCheck() {
   const text = need ? 'ログインが要ります。「ログインする」を押してください。'
     : s === 'cut' ? '写真をきれいにしています…' : s === 'login' ? 'ログインを待っています…' : s === 'read' ? '字を読んでいます…' : s === 'save' ? 'ドライブに入れています…'
     : job.error ? job.error : job.g.hikae ? 'お店が出した領収証の「控え」のようです。経費でなければ「入れない」を押してください。'
-    : job.g.why ? job.g.why + '。写真を見て、金額を入れてください。' : '金額と日付を確かめてください。';
+    : job.g.why ? job.g.why + '。写真を見て、金額と日付を確かめてください。' : '金額と日付を確かめてください。';
   $('c-m').textContent = text;
   $('c-m').className = need || (s === 'check' && (job.error || job.g.why)) ? 'ng' : '';
   $('c-in').hidden = !need;
@@ -276,6 +276,8 @@ $('c-in').onclick = async () => {
   if (await opening) { drawCheck(); readJob(); }
 };
 $('c-del').onclick = () => { log('入れずに閉じた'); endJob(); };
+// 入れ始めたら、「入れてください」の赤い字を消す
+$('c-total').oninput = $('c-date').oninput = () => { if (job?.error) { job.error = ''; drawCheck(); } };
 $('c-total').onblur = () => { const n = digits($('c-total').value); $('c-total').value = n ? n.toLocaleString('ja-JP') : ''; };
 $('c-ok').onclick = async () => {
   const now = job, total = digits($('c-total').value), date = $('c-date').value;
@@ -479,7 +481,7 @@ $('clear').onclick = () => { lines = []; store.set(longBox, 'account', null); lo
 
 $('mail').value = store.get(longBox, 'mail') || '';
 drawLog();
-log('開いた（2の4・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
+log('開いた（2の5・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
 comeBack();
 if (CLIENT_ID) loadHelper(); else log('グーグルの登録がまだです。登録が済むと、ログインを押せます。');
 drawState();
