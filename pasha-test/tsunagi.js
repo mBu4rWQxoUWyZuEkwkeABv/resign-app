@@ -228,7 +228,7 @@ async function startJob(from, extra = {}) {
   $('c-img').src = now.url = URL.createObjectURL(now.photo);
   log('枠' + now.frame + '・写真 ' + now.size + '・切り抜き ' + now.cutS + '秒', now.frame === 'あり' ? 'ok' : 'ng');
   now.state = 'login'; drawCheck();
-  if (login) await login.wait;
+  if (login) { const t = setTimeout(drawCheck, 8100); await login.wait; clearTimeout(t); drawCheck(); }
   if (alive()) readJob();
 }
 async function readJob() {
@@ -254,7 +254,7 @@ async function readJob() {
 }
 function drawCheck() {
   if (!job) return;
-  const s = job.state, need = !alive() && !login && (s === 'login' || s === 'check');
+  const s = job.state, need = !alive() && (!login || performance.now() - login.from > 8000) && (s === 'login' || s === 'check');
   const text = need ? 'ログインが要ります。「ログインする」を押してください。'
     : s === 'cut' ? '写真をきれいにしています…' : s === 'login' ? 'ログインを待っています…' : s === 'read' ? '字を読んでいます…' : s === 'save' ? 'ドライブに入れています…'
     : job.error ? job.error : job.g.hikae ? 'お店が出した領収証の「控え」のようです。経費でなければ「入れない」を押してください。'
@@ -309,56 +309,72 @@ async function saveJob(now, total, date) {
 }
 
 // ---- 画面の中のカメラ ----
-let live = null, shooting = false, tapAt = 0, cameraS = '', miss = 0, lastQ = null, opening = false;
+let live = null, shooting = false, tapAt = 0, cameraS = '', miss = 0, lastQ = null;
 const guide = text => { $('l-m').textContent = text; };
 const FIRST = 'レシート全体を画面に入れて\n赤いボタンを押す';
 const eyes = document.createElement('canvas'), eyesPen = eyes.getContext('2d', { willReadFrequently: true });
 const cameraOk = () => { const t = live?.getVideoTracks()[0]; return !!t && t.readyState === 'live' && !t.muted; };
+// 返事が来ないまま止まることがあるので、開くたびに番号を付け、古い番号の返事は捨てる
+let turnNo = 0;
 async function openCamera() {
-  if (opening || cameraOk()) return;
-  opening = true;
+  if (cameraOk()) return;
+  const mine = ++turnNo, late = setTimeout(() => {
+    if (mine !== turnNo || cameraOk() || $('live').hidden) return;
+    log('カメラの返事が8秒ない', 'ng');
+    guide('カメラが開かない時は、「やめる」を押して\nもう一度か、「本体のカメラ」を押してください'); showOwn(true);
+  }, 8000);
   live?.getTracks().forEach(t => t.stop()); live = null;
   try {
     const got = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } } });
-    if ($('live').hidden) got.getTracks().forEach(t => t.stop()); // 待つ間に「やめる」を押した
+    if (mine !== turnNo || $('live').hidden) got.getTracks().forEach(t => t.stop()); // 待つ間に「やめる」を押した
     else {
       live = got; $('l-v').srcObject = live;
-      $('l-own').hidden = true; $('l-sp').hidden = false;
+      showOwn(false);
       guide(FIRST);
       $('l-v').play().catch(() => {});
     }
   } catch (error) {
     log('画面の中のカメラを開けない：' + error.name, 'ng');
-    if (!login) { guide('カメラを開けませんでした。\n「本体のカメラ」を押してください'); $('l-own').hidden = false; $('l-sp').hidden = true; }
+    if (mine === turnNo) { guide('カメラを開けませんでした。\n「本体のカメラ」を押してください'); showOwn(true); }
   }
-  opening = false;
+  clearTimeout(late);
 }
+const showOwn = on => { $('l-own').hidden = !on; $('l-sp').hidden = on; };
 $('l-v').onplaying = () => {
   if (cameraS === '' && tapAt) { cameraS = secondsFrom(tapAt); log('カメラが映った（押してから ' + cameraS + '秒、' + $('l-v').videoWidth + '×' + $('l-v').videoHeight + '）', 'ok'); }
   $('l-go').disabled = shooting;
 };
 function closeCamera() {
+  turnNo++;
   live?.getTracks().forEach(t => t.stop()); live = null;
   $('l-v').srcObject = null; $('live').hidden = true; $('l-f').style.display = 'none';
 }
 $('shot').onclick = async () => {
   tapAt = performance.now(); cameraS = ''; lastLogin = ''; miss = 0; lastQ = null;
-  $('l-f').style.display = 'none'; $('l-go').disabled = true; $('l-own').hidden = true; $('l-sp').hidden = false;
+  $('l-f').style.display = 'none'; $('l-go').disabled = true; showOwn(false);
   // 残りが10分より多ければ、そのまま使う。ログインは、押した時にすぐ始めないと窓が止められる
   const signing = token && token.until > Date.now() + 600000 ? null : openLogin();
-  const known = !!store.get(longBox, 'account');
-  $('live').hidden = false; guide('カメラを開いています…');
-  if (!navigator.mediaDevices?.getUserMedia) { guide('この画面ではカメラを開けません。\n「本体のカメラ」を押してください'); $('l-own').hidden = false; $('l-sp').hidden = true; return; }
-  // 初めてのログインは、窓とカメラの許可が重ならないよう、先に済ませる
-  if (signing && !known) { guide('グーグルにログインしてください'); await signing; if ($('live').hidden) return; guide('カメラを開いています…'); }
+  $('live').hidden = false;
+  // ログインの窓とカメラを同時に開くと、iPadではカメラの返事が来なくなった（12/26）。必ず順番に開く
+  if (signing) {
+    guide('グーグルにログインしています…');
+    const stuck = setTimeout(() => { if (login && !$('live').hidden) { guide('ログインの窓が出ない時は、「やめる」を押して\nもう一度押してください'); showOwn(true); } }, 8000);
+    await signing; clearTimeout(stuck);
+    // 窓が閉じきって、この画面が前に戻ってから頼む（長くても3秒で進む）
+    for (let i = 0; i < 30 && (document.hidden || !document.hasFocus()); i++) await wait(100);
+    await wait(200);
+    if ($('live').hidden) return;
+    showOwn(false);
+  }
+  guide('カメラを開いています…');
+  if (!navigator.mediaDevices?.getUserMedia) { guide('この画面ではカメラを開けません。\n「本体のカメラ」を押してください'); showOwn(true); return; }
   await openCamera();
-  if (signing && known) { await signing; if (!$('live').hidden) await openCamera(); }
 };
 // 窓が重なってカメラが止まった時は、戻ってきた時に開き直す。ログインと関係なく離れた時は閉じる
 document.addEventListener('visibilitychange', () => {
   if ($('live').hidden) return;
   if (document.hidden) { if (!login) closeCamera(); }
-  else setTimeout(() => { if (!$('live').hidden && !cameraOk()) { log('カメラを開き直す'); openCamera(); } else $('l-v').play().catch(() => {}); }, 400);
+  else setTimeout(() => { if (login || !live) return; if (!$('live').hidden && !cameraOk()) { log('カメラを開き直す'); openCamera(); } else $('l-v').play().catch(() => {}); }, 400);
 });
 function look() {
   const v = $('l-v'), f = $('l-f'), b = $('l-box');
@@ -463,7 +479,7 @@ $('clear').onclick = () => { lines = []; store.set(longBox, 'account', null); lo
 
 $('mail').value = store.get(longBox, 'mail') || '';
 drawLog();
-log('開いた（2の3・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
+log('開いた（2の4・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
 comeBack();
 if (CLIENT_ID) loadHelper(); else log('グーグルの登録がまだです。登録が済むと、ログインを押せます。');
 drawState();
