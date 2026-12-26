@@ -387,7 +387,31 @@ function look() {
   try { look(); } catch (error) { /* 枠が出なくても撮れる */ }
   setTimeout(looks, Math.max(220, (performance.now() - t) * 1.3));
 })();
-// 静止画で撮れる端末ではそちらを使う（画面の写しより細かい）。だめなら画面の写し
+// 静止画が、画面で見えていた向きと違う端末がある（iPadの横向きで、横倒しの写真が返った）。
+// 4つの向きのうち、画面の写しにいちばん似た向きへ回す
+function turnLike(photo, seen) {
+  const N = 128, small = (from, turn) => {
+    const c = document.createElement('canvas'); c.width = c.height = N;
+    const pen = c.getContext('2d', { willReadFrequently: true });
+    pen.translate(N / 2, N / 2); pen.rotate(turn * Math.PI / 2); pen.drawImage(from, -N / 2, -N / 2, N, N);
+    const d = pen.getImageData(0, 0, N, N).data, g = [];
+    for (let i = 0; i < d.length; i += 4) g.push(d[i] * .3 + d[i + 1] * .6 + d[i + 2] * .1);
+    const mean = g.reduce((a, b) => a + b) / g.length, size = Math.hypot(...g.map(v => v - mean)) || 1;
+    return g.map(v => (v - mean) / size);
+  };
+  const base = small(seen, 0), across = (photo.width > photo.height) !== (seen.width > seen.height);
+  const score = turn => small(photo, turn).reduce((a, v, i) => a + v * base[i], 0);
+  // 縦と横が違えば90度か270度。同じなら、逆さの方が似ている時だけ回す
+  const turn = across ? (score(1) >= score(3) ? 1 : 3) : score(2) > score(0) + .02 ? 2 : 0;
+  if (!turn) return photo;
+  const out = document.createElement('canvas');
+  out.width = turn % 2 ? photo.height : photo.width; out.height = turn % 2 ? photo.width : photo.height;
+  const pen = out.getContext('2d', { willReadFrequently: true });
+  pen.translate(out.width / 2, out.height / 2); pen.rotate(turn * Math.PI / 2); pen.drawImage(photo, -photo.width / 2, -photo.height / 2);
+  log('写真の向きを直した（' + turn * 90 + '度）');
+  return out;
+}
+// 静止画の方が細かい端末ではそちらを使う。同じ大きさなら、向きが確かな画面の写しを使う
 async function snap() {
   const v = $('l-v'), copy = document.createElement('canvas');
   copy.width = v.videoWidth; copy.height = v.videoHeight;
@@ -395,7 +419,10 @@ async function snap() {
   if (window.ImageCapture) {
     try {
       const photo = await Promise.race([new ImageCapture(live.getVideoTracks()[0]).takePhoto(), new Promise((_, stop) => setTimeout(stop, 1500))]);
-      if (photo?.size) return photo;
+      if (photo?.size) {
+        const whole = await toCanvas(photo, 2600);
+        if (Math.max(whole.width, whole.height) > Math.max(copy.width, copy.height) * 1.05) return turnLike(whole, copy);
+      }
     } catch (error) { /* 画面の写しを使う */ }
   }
   return copy;
@@ -436,7 +463,7 @@ $('clear').onclick = () => { lines = []; store.set(longBox, 'account', null); lo
 
 $('mail').value = store.get(longBox, 'mail') || '';
 drawLog();
-log('開いた（2・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
+log('開いた（2の2・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
 comeBack();
 if (CLIENT_ID) loadHelper(); else log('グーグルの登録がまだです。登録が済むと、ログインを押せます。');
 drawState();
