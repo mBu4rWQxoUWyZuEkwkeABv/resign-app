@@ -13,6 +13,7 @@
   <link rel="icon" href="./icon-192.png">
   <style>
     * { box-sizing:border-box }
+    [hidden] { display:none !important }
     html,body { height:100%; margin:0 }
     body { background:#1d2f4f; color:#1b1a17; font-family:sans-serif; overflow:hidden }
     main { height:100dvh; max-width:560px; margin:auto; display:flex; flex-direction:column; gap:8px;
@@ -20,36 +21,72 @@
     h1 { color:#fff; font-size:18px; margin:0 }
     #who { color:#dbe6f5; font-size:13px; margin:0 }
     .row { display:flex; gap:8px }
-    button { flex:1; min-width:0; min-height:48px; border:0; border-radius:10px; font-size:15px; font-weight:bold;
-      background:#fff; color:#1d2f4f; padding:6px }
+    button { flex:1; min-width:0; min-height:46px; border:0; border-radius:10px; font:bold 15px sans-serif; background:#fff; color:#1d2f4f; padding:6px }
     button.main { background:#c8322b; color:#fff }
+    #shot { flex:none; min-height:76px; font-size:21px }
     button:disabled { opacity:.45 }
-    input[type=email] { flex:1.4; min-width:0; border:0; border-radius:10px; padding:0 10px; font-size:16px }
+    input { min-width:0; border:0; border-radius:10px; padding:0 10px; font-size:16px }
+    #mail { flex:1.4 }
     #log { flex:1; min-height:0; overflow:auto; background:#fffaf0; border-radius:10px; padding:10px; margin:0;
       font-size:13px; line-height:1.55; list-style:none; overflow-wrap:anywhere }
     #log .ok { color:#1c6b35 } #log .ng { color:#b3261e; font-weight:bold }
+
+    #live, #check { position:fixed; inset:0; z-index:5; display:grid; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) }
+    #live { background:#111; color:#fff; grid-template-rows:auto minmax(0,1fr) auto }
+    #l-m { margin:0; padding:5px 16px; min-height:64px; display:grid; place-items:center; text-align:center; font-weight:900; font-size:19px; line-height:1.35; white-space:pre-line }
+    #l-box { position:relative; overflow:hidden }
+    #l-v, #l-f { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+    #l-f polygon { fill:#ffd23f26; stroke:#ffd23f; stroke-width:4; stroke-linejoin:round }
+    #l-b { display:grid; grid-template-columns:1fr 80px 1fr; align-items:center; gap:10px; padding:12px }
+    #l-go { width:80px; height:80px; border-radius:50%; background:#d92f32; border:6px solid #fff }
+    #l-b button:not(#l-go) { background:none; color:#fff; border:2px solid #fff; border-radius:16px; min-height:50px }
+
+    #check { background:#fffaf0; grid-template-rows:minmax(0,1fr) auto; justify-items:center }
+    #c-pic { position:relative; width:100%; min-height:0; background:#d9d4c7 }
+    #c-pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+    #c-form { width:100%; max-width:560px; display:grid; gap:8px; padding:10px 12px }
+    #c-m { margin:0; font-weight:bold; font-size:16px; line-height:1.4 } #c-m.ng { color:#b3261e }
+    #c-form label { display:grid; grid-template-columns:48px minmax(0,1fr); align-items:center; font-weight:900; font-size:17px }
+    #c-form input { width:100%; height:54px; border:3px solid #1d2f4f; background:#fff; font-weight:900; font-size:24px }
+    #c-form #c-total { font-size:30px }
+    #c-form .row button:not(.main) { border:2px solid #1d2f4f }
   </style>
 </head>
 <body>
 <main>
-  <h1>パシャ帳　つなぎの試し</h1>
+  <h1>パシャ帳　つなぎの試し 2</h1>
   <p id="who"></p>
+  <button id="shot" class="main">レシートを撮る</button>
   <div class="row">
-    <button id="inA">① ログイン（小さい窓）</button>
-    <button id="inB">① ログイン（画面ごと）</button>
-  </div>
-  <div class="row">
-    <button id="shot" class="main">② 撮って入れる</button>
+    <button id="inA">ログインだけ試す</button>
     <button id="sample">見本を入れる（練習）</button>
   </div>
+  <ol id="log" aria-live="polite"></ol>
   <div class="row">
     <input id="mail" type="email" inputmode="email" autocomplete="off" placeholder="LiSAのメール" aria-label="共有する相手のメール">
-    <button id="share">③ LiSAに見せる</button>
+    <button id="share">LiSAに見せる</button>
   </div>
-  <ol id="log" aria-live="polite"></ol>
-  <div class="row"><button id="copy">記録を写す</button><button id="clear">記録を消す</button></div>
+  <div class="row"><button id="inB">ログイン（画面ごと）</button><button id="copy">記録を写す</button><button id="clear">記録を消す</button></div>
   <input id="file" type="file" accept="image/*" capture="environment" hidden>
 </main>
+
+<div id="live" role="dialog" aria-modal="true" aria-label="カメラ" hidden>
+  <p id="l-m" role="status"></p>
+  <div id="l-box"><video id="l-v" autoplay playsinline muted></video><svg id="l-f" aria-hidden="true"><polygon/></svg></div>
+  <div id="l-b"><button id="l-own" hidden>本体の<br>カメラ</button><span id="l-sp"></span><button id="l-go" aria-label="撮る"></button><button id="l-x">やめる</button></div>
+</div>
+
+<div id="check" role="dialog" aria-modal="true" aria-label="確かめる" hidden>
+  <div id="c-pic"><img id="c-img" alt="撮ったレシート"></div>
+  <div id="c-form">
+    <p id="c-m" role="status"></p>
+    <label>金額<input id="c-total" inputmode="numeric" autocomplete="off"></label>
+    <label>日付<input id="c-date" type="date"></label>
+    <div class="row"><button id="c-del">入れない</button><button id="c-in">ログインする</button><button id="c-ok" class="main">これで確定</button></div>
+  </div>
+</div>
+<script src="./kamera.js"></script>
+<script src="./yomu.js"></script>
 <script src="./tsunagi.js"></script>
 </body>
 </html>
