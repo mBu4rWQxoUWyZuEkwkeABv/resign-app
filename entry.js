@@ -2,6 +2,10 @@
 const opening = { uketsuke: '埋め込み', zaiko: '埋め込み', hanei: '直接', kinko: '直接' };  // 反映係・金庫は直接開く
 const kinkoUrl = 'https://script.google.com/a/macros/resign-co.com/s/AKfycbz6gqixfiY-SdmP3r40soFOjdtkroOuHBhCZyOSbm6K-XpvMQdCeYx-z5XJVEMGU4ug/exec';
 
+// iPhone・iPad では埋め込むと真っ白になる（12/26 iPhoneで確認。中でGoogleのログインが効かないためと見ている）。受付だけは「直接」にする。
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (iphone) opening.uketsuke = '直接';
+
 function start() {
   const app = document.body.dataset.app;
   const query = new URLSearchParams(location.search);
@@ -34,9 +38,10 @@ function start() {
       location.replace(open.href);
       return;
     }
+    link.href = target.href;
     const panel = document.querySelector('details');
     panel.open = true;
-    panel.querySelector('summary').textContent = '右上の「︙」→「ホーム画面に追加」→「インストール」';
+    panel.querySelector('summary').textContent = iphone ? 'Safariの「共有」→「ホーム画面に追加」→「追加」' : '右上の「︙」→「ホーム画面に追加」→「インストール」';
     document.querySelector('button').onclick = () => { panel.hidden = true; };
     return;
   }
