@@ -463,8 +463,22 @@ $('clear').onclick = () => { lines = []; store.set(longBox, 'account', null); lo
 
 $('mail').value = store.get(longBox, 'mail') || '';
 drawLog();
-log('開いた（2の2・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
+log('開いた（2の3・' + device + '・' + (app ? 'ホーム画面から' : 'ブラウザ') + '）' + (alive() ? '：ログインは残っていた' : '：ログインが要る'));
 comeBack();
 if (CLIENT_ID) loadHelper(); else log('グーグルの登録がまだです。登録が済むと、ログインを押せます。');
 drawState();
 setInterval(drawState, 20000);
+
+// 端末が古いページを覚えていることがある（10分ほど）。開いた時に今の版を見に行き、違えば開き直す。
+// 直す時は index.html の「ban」と、3つの「?v=」を同じ番号に上げること
+(async () => {
+  try {
+    const mine = document.querySelector('meta[name=ban]').content;
+    const page = await (await fetch(HERE + '?look=' + Date.now(), { cache: 'no-store' })).text();
+    const now = /name="ban" content="([\w-]+)"/.exec(page)?.[1];
+    if (!now || now === mine || store.get(shortBox, 'moved') === now) return;
+    if (login || job || !$('live').hidden) return; // もう使い始めていたら、次に開いた時にする
+    store.set(shortBox, 'moved', now);
+    location.replace(HERE + '?v=' + now);
+  } catch (error) { /* 電波がなければ、今の版のまま使う */ }
+})();
