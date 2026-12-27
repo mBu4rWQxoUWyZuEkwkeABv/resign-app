@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="パシャ帳">
+<meta name="ban" content="1-1">
+<title>パシャ帳</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--tg:#fff;--bg:#ffd23f;--ink:#231a02;--red:#d92f32;--on:#fff;--s1:#d92f32;--s2:#fff;--card:light-dark(#fff,#2f2a22);--cink:light-dark(#231a02,#fff3d9);--soft:light-dark(#f8f1df,#40392d);--line:light-dark(#d9cdb0,#6b604b)}
+:root[data-c=red]{--tg:#7d1216;--bg:#bf262b;--ink:#fff6e8;--red:#ffe3a1;--on:#3a0d0e;--s1:#fff6e8;--s2:#4a0c10}
+:root[data-c=blue]{--tg:#16469a;--bg:#16469a;--ink:#fff;--red:#d3302f;--on:#fff;--s1:#fff;--s2:#8fb9e3}
+:root[data-c=navy]{--tg:#fdf8ee;--bg:#16406c;--ink:#fdf8ee;--red:#c92a20;--on:#fff;--s0:#dfe3e6;--s1:#64432f;--s2:#c9ced3;--paint:linear-gradient(180deg,#0b2340 0,#143b64 20%,#22598f 36%,#3a78ae 44%,#22598f 53%,#123559 74%,#0a1f38 100%)}
+:root[data-c=green]{--tg:#22663f;--bg:#22663f;--ink:#fffbe8;--red:#f6c62f;--on:#16301e;--s1:#fffbe8;--s2:#8fc46a}
+:root[data-c=black]{--tg:#1d1c1e;--bg:#1d1c1e;--ink:#f7efdd;--red:#cf3830;--on:#fff;--s1:#d6a03c;--s2:#cf3830}
+:root[data-c=silver]{--tg:#fff;--bg:#e4e3df;--ink:#1c2126;--red:#cf3830;--on:#fff;--s1:#1c4c9c;--s2:#cf3830}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{position:relative;z-index:0;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:620px;margin:auto;padding:14px 16px 104px}
+h1{font-size:32px;line-height:1.1;font-weight:900;margin:0}h2{font-size:20px;font-weight:900;margin:22px 0 8px}p{margin:0}
+.sub{color:color-mix(in srgb,currentColor 74%,transparent);font-size:14px}.num{font-variant-numeric:tabular-nums}
+.pill{border:2px solid var(--ink);border-radius:14px;padding:6px 14px;font-weight:700}
+.main{background:var(--red);color:var(--on);border-radius:18px;font-weight:900;font-size:19px;min-height:58px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.paper,.item,.rule,#tray,nav,select,input,textarea,.stat div,#why,#pay button,#ph,#shopf{color:var(--cink)}
+</style></head><body>
+<main>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#note{background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+.paper{background:var(--card);margin:14px auto 0;padding:20px 22px 30px;--z:12px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--z)),95% 100%,90% calc(100% - var(--z)),85% 100%,80% calc(100% - var(--z)),75% 100%,70% calc(100% - var(--z)),65% 100%,60% calc(100% - var(--z)),55% 100%,50% calc(100% - var(--z)),45% 100%,40% calc(100% - var(--z)),35% 100%,30% calc(100% - var(--z)),25% 100%,20% calc(100% - var(--z)),15% 100%,10% calc(100% - var(--z)),5% 100%,0 calc(100% - var(--z)))}
+.paper b.big{display:block;font-size:40px;font-weight:900;line-height:1.15}
+.r{display:flex;justify-content:space-between;gap:10px;border-top:2px dotted var(--line);padding:5px 0}.r:first-child{margin-top:8px}
+body[data-tab=home]{overflow:hidden;background:var(--paint,var(--bg)) no-repeat}body[data-tab=home] main{height:100%;display:flex;flex-direction:column;padding:12px 16px 0}body[data-tab=home] nav{display:none}
+#v-home{flex:1;min-height:0;display:flex;flex-direction:column}
+#sum{align-self:flex-end;display:flex;gap:10px;align-items:baseline;padding:4px 8px}#sum b{font-size:19px;font-weight:900}
+#mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px)}#mid h1{font:400 var(--fs,44px)/1.15 "RocknRoll One","Zen Maru Gothic",sans-serif;text-align:center;white-space:nowrap}#v-home{position:relative}#tag{position:absolute;top:73.75%;left:calc(50% + var(--cw)/2);width:calc(50vw - var(--cw)/2);transform:translateY(-50%);text-align:center;line-height:1;font-weight:900;letter-spacing:.06em;white-space:nowrap;color:var(--tg,var(--bg));pointer-events:none}#tag.up{top:0;left:6px;width:auto;transform:none;line-height:44px;font-size:13px;letter-spacing:.04em;color:var(--ink)}#mid strong{font-size:19px;font-weight:900}
+#cam{position:relative;width:clamp(138px,40vw,172px);aspect-ratio:1;border-radius:50%;color:var(--on);background:conic-gradient(from 20deg,#f7f7f5,#9b9c9e,#fdfdfc,#b5b6b8,#88898c,#f4f4f2,#a4a5a8,#fff,#8f9093,#f7f7f5);box-shadow:0 0 0 2px #0006,0 5px 0 #0003;display:grid;place-items:center;cursor:pointer;margin-top:4px}
+#cam::before{content:"";position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle,#0000 0 52%,#0004 53% 55%,#0000 56%),radial-gradient(ellipse 46% 26% at 36% 20%,#ffffffb0,#fff0 75%),radial-gradient(ellipse 30% 12% at 62% 88%,#ffffff50,#fff0 80%),radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--red) 82%,#fff) 0,var(--red) 45%,color-mix(in srgb,var(--red) 62%,#000) 100%);box-shadow:0 0 0 3px #1b1b1b,inset 0 0 0 3px #0003,inset 0 -6px 14px #0005}
+#demo2{text-decoration:underline;font-weight:700}
+#band{position:relative;align-self:stretch;display:grid;place-items:center}#deco{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);fill:none;pointer-events:none}#deco path{vector-effect:non-scaling-stroke;stroke:var(--s0,none);stroke-width:32}#deco .a{stroke:var(--s1);stroke-width:26}#deco .b{stroke:var(--s2);stroke-width:8}:root[data-c=navy] #deco .b{stroke-width:4}:root[data-c=navy] #low>*{background:#0b234066;border-color:#dfe3e6}
+#low{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0 calc(14px + env(safe-area-inset-bottom,0px))}#low>*{min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 6px;font-weight:900;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:16px;background:var(--bg)}#low svg{width:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}body.has #low{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#tray{position:fixed;inset:auto 0 0;height:min(76%,640px);background:var(--card);border-radius:24px 24px 0 0;z-index:6;transform:translateY(calc(100% - 74px - env(safe-area-inset-bottom,0px)));transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -2px 0 var(--ink)}#tray.open{transform:none}#tray.drag{transition:none}
+#tray-h{flex:none;height:74px;padding:8px 20px 6px;touch-action:none;display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;width:100%;text-align:left}#tray-h::before{content:"";grid-column:1/-1;justify-self:center;width:44px;height:5px;border-radius:3px;background:var(--line);margin-bottom:6px}#tray-h b{font-size:19px;font-weight:900}#tray-h i{font-style:normal;background:var(--red);color:var(--on);border-radius:16px;min-width:46px;padding:2px 12px;text-align:center;font-weight:900;font-size:18px}
+#wait{overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 24px;max-width:640px;width:100%;margin:auto;flex:1}#wait .item{background:var(--soft)}
+#shade{position:fixed;inset:0;background:#0007;z-index:5;opacity:0;pointer-events:none;transition:opacity .28s}#shade.on{opacity:1;pointer-events:auto}
+#cam svg{position:relative;width:36%;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round}
+#cam:active{transform:scale(.95)}#cam:focus-within{outline:4px solid var(--ink);outline-offset:8px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.item{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.item img,.item i{width:52px;height:60px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .num{font-weight:900;font-size:18px}
+</style>
+<p id="note" role="status" hidden></p>
+<section id="v-home">
+<button id="sum" aria-label="帳簿を開く"><span id="hm"></span><b class="num" id="ht"></b></button>
+<div id="mid"><h1 id="shop">パシャ帳</h1><div id="band"><svg id="deco" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 26H70C150 26 150 118 250 118H410"/><path class="a" d="M-10 26H70C150 26 150 118 250 118H410"/><path class="b" d="M-10 50H62C142 50 142 142 242 142H410"/></svg><label id="cam"><input type="file" id="f-cam" accept="image/*" capture="environment" aria-label="レシートを撮る"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 11h9l4-7h14l4 7h9v25H4z"/><circle cx="24" cy="23" r="8"/></svg></label><span id="tag"></span></div><strong>レシートを撮る</strong><button id="demo2" hidden>はじめての方は、見本で練習</button></div>
+<div id="low"><label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.4"/></svg>写真から選ぶ<input type="file" id="f-pick" accept="image/*" multiple></label><button id="to-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zm0 0v14"/></svg>帳簿</button></div>
+</section>
+<style>
+body:is([data-tab=book],[data-tab=rule]){overflow:hidden}body:is([data-tab=book],[data-tab=rule]) main{height:100%;display:flex;flex-direction:column;padding:8px 16px calc(74px + env(safe-area-inset-bottom,0px))}#note{flex:none}
+#v-book,#v-rule{flex:1;min-height:0;display:flex;flex-direction:column}:is(#v-book,#v-rule)>*{flex:none}#v-book>#scr,#v-rule>#scr2{position:relative;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}#scr{position:relative;border-radius:16px}
+#v-book .paper{margin:4px 0 0;padding:8px 18px 20px}#v-book>.paper{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}#v-book .paper b.big{font-size:32px}#v-book #bk{padding:4px 18px 18px;margin-bottom:8px}#bk:empty{display:none}
+#mo{display:flex;align-items:center;gap:2px}#mo h1{font-size:20px;white-space:nowrap}#mo button{font-weight:900}#pm,#nm{font-size:26px;width:44px}#more-b{margin-left:auto}#csvmsg{text-align:center;font-size:13px;margin-top:4px}#csv{min-height:52px;margin-top:8px}
+#more{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;overscroll-behavior:contain}#more>div{max-width:620px;min-height:100%;margin:auto;padding:10px 16px 14px;display:flex;flex-direction:column}#more>div>*{flex:none}#more h2{margin:14px 0 8px}
+#more #pv{flex:1 0 170px;position:relative;margin-top:14px}#pv>div{position:absolute;left:50%;top:0;transform-origin:0 0;overflow:hidden;display:flex;flex-direction:column;padding:12px 16px 0;border-radius:36px;background:var(--paint,var(--bg)) no-repeat;box-shadow:0 0 0 6px var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#pro{display:block;margin:6px auto 0;text-decoration:underline;font-weight:700}
+#drvm{font-size:14px;font-weight:700}#drvm p{margin-bottom:8px}#drvm button{background:var(--red);color:var(--on);border-radius:12px;padding:4px 18px;font-weight:900;margin-bottom:8px}
+@media (max-height:470px){#csvmsg,#v-book>.paper{display:none!important}}
+#q{width:100%;min-height:48px;border-radius:14px;border:2px solid var(--ink);background:var(--card);padding:6px 14px;margin:4px 0 8px}
+#csvbox{width:100%;height:120px;font-size:13px;margin-top:8px;border-radius:12px;padding:8px;background:var(--card);color:var(--ink)}
+#drv{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;margin-top:4px;font-size:15px;font-weight:700}#drv:empty{display:none}#drv a{color:inherit;min-height:44px;display:flex;align-items:center}#drv button{background:var(--red);color:var(--on);border-radius:12px;padding:4px 18px;font-weight:900}#drv span{flex:1 1 120px;line-height:1.3}#drv p{flex:1 1 100%;font-size:14px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.stat div{background:var(--soft);border-radius:14px;padding:8px 10px;font-size:13px}.stat b{display:block;font-size:20px;font-weight:900}
+.cmp{background:var(--soft);color:var(--cink);border-radius:14px;padding:10px 14px;font-size:15px}.cmp table{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:4px 0;text-align:right}.cmp th:first-child,.cmp td:first-child{text-align:left}.cmp p{margin-top:6px;font-size:13px}
+#acc-b{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;font-weight:700}#acc-t{overflow-wrap:anywhere;line-height:1.35}#acc{flex:none;text-decoration:underline;font-weight:700}#see-m{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 10px;margin-bottom:8px}#again{flex:none}#ed form:has(#again)>#ph{min-height:56px}
+@media (max-height:600px){#more #pv{flex-basis:104px}}
+</style>
+<section id="v-book" hidden>
+<div id="mo"><button id="pm" aria-label="前の月">‹</button><h1 id="ml"></h1><button id="nm" aria-label="次の月">›</button><button class="pill" id="more-b">その他</button></div>
+<div class="paper"><span class="sub">確定した経費の合計</span><b class="big num" id="bt"></b></div>
+<div id="drv" role="status"></div>
+<input id="q" type="search" placeholder="店・科目・金額で探す" aria-label="帳簿を探す">
+<div id="scr"><div id="drvm" role="status"></div><textarea id="csvbox" readonly hidden aria-label="書き出した表"></textarea><div class="paper" id="bk"></div><div id="list"></div></div>
+<button class="main" id="csv">この月の表を書き出す</button>
+<p class="sub" id="csvmsg">先生に渡す表です（CSV）</p>
+</section>
+<div id="more" role="dialog" aria-modal="true" aria-label="その他" hidden><div>
+<div class="top"><button type="button" class="pill" id="more-x">閉じる</button><b>その他</b><span style="width:80px"></span></div>
+<div class="two"><button class="pill" id="snd" aria-pressed="true">音あり</button><button class="pill" id="demo">見本で練習</button></div>
+<h2>お店の名前と色</h2><div id="shopf"><input id="sn" maxlength="16" placeholder="お店の名前（例：みほんサイクル）" aria-label="お店の名前" autocomplete="off"><div id="sc" role="group" aria-label="色"></div></div>
+<div id="acc-b"><span id="acc-t" role="status"></span><button type="button" id="acc"></button></div>
+<div id="pv" aria-hidden="true" inert><div></div></div>
+<button type="button" id="pro"></button>
+<div id="pro-b"><h2>手間の記録</h2><div class="stat" id="stat"></div><h2>開く時間</h2><div class="cmp" id="tms">次に開いた時から、ここに出ます。</div><h2>読み取りの記録</h2><div class="cmp" id="cmp"></div><h2>LiSAに見てもらう</h2><div class="cmp"><input id="see-m" type="email" inputmode="email" autocomplete="off" placeholder="LiSAのメール" aria-label="見せる相手のメール"><button type="button" class="pill" id="see">「パシャ帳」のフォルダを見せる</button><p id="see-t" role="status"></p></div></div>
+</div></div>
+<style>
+#cands{margin-bottom:16px}.rule.c{grid-template-columns:1fr 1fr;padding:10px 12px}.rule.c b{grid-column:1/-1}.rule.c button{background:var(--red);color:var(--on);border-radius:12px;font-weight:900}
+.rule{display:grid;grid-template-columns:1fr minmax(0,150px) 44px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:6px 6px 6px 14px;margin-bottom:6px}
+select,.fld input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-weight:700}
+#addr{display:grid;grid-template-columns:1fr minmax(0,150px);gap:8px;margin:10px 0 18px}#addr input{border-radius:12px;border:2px solid var(--ink);background:var(--card);padding:6px 12px;min-height:48px}#addr button{grid-column:1/-1;min-height:50px;font-size:17px}
+</style>
+<section id="v-rule" hidden>
+<h1>店と科目</h1><p class="sub" style="margin:6px 0">ここにある店は、この表どおりに科目が決まります。店の人の画面には出ません。</p>
+<form id="addr"><input id="rn" placeholder="店の名前" aria-label="店の名前" autocomplete="off"><select id="rk" aria-label="科目"></select><button class="main">対応表に足す</button></form>
+<div id="scr2"><div id="cands"></div><div id="rules"></div></div>
+</section>
+</main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);display:flex;justify-content:center;padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:0 1 200px;min-height:54px;font-weight:900;border-radius:14px;font-size:17px}nav [aria-current=page]{background:var(--cink);color:var(--card)}
+#ed{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;overscroll-behavior:contain}
+#ed form{max-width:620px;min-height:100%;height:100%;margin:auto;padding:10px 16px calc(4px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}#ed form>*{flex:none}
+#ed form>#ph{flex:1 1 0;min-height:92px}#ph{position:relative;display:block;width:100%;background:var(--soft);border-radius:16px;overflow:hidden;padding:0;text-align:center}#ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#ph span{position:absolute;right:8px;bottom:8px;background:#231a02d9;color:#fff;border-radius:10px;padding:3px 10px;font-size:14px;font-weight:700}
+#ph.z{position:fixed;inset:0;z-index:3;border-radius:0;overflow:auto;background:#111}#ph.z img{position:static;height:auto;width:min(170vw,1100px);max-width:none}#ph.z span{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#231a02;color:#fff;border:2px solid #fff;font-size:17px;padding:11px 20px;border-radius:14px}
+#e-o{display:none}#ph.z+#e-o{display:block;position:fixed;z-index:4;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#231a02;color:#fff;border-color:#fff;min-height:54px}
+.fld{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;font-weight:700}#ed .fld input{padding-block:4px}
+.hl{grid-template-columns:44px 1fr}.hl label{font-weight:900;font-size:17px}#ed .hl input{min-height:58px;border:3px solid var(--cink);font-weight:900;font-variant-numeric:tabular-nums}#e-total{font-size:32px}#e-date{font-size:24px}
+@media (max-height:600px){#ed .hl input{height:50px;min-height:50px}}
+#ed .lo{grid-template-columns:44px 1fr;font-size:14px;font-weight:500}#ed .lo input{min-height:44px;border-width:1px;font-size:15px;font-weight:500}
+#pay{display:flex;gap:5px}#pay button{flex:1 1 auto;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:4px 2px;font-weight:700;font-size:clamp(11.5px,3.7vw,16px);white-space:nowrap}#pay [aria-pressed=true]{background:var(--cink);color:var(--card);border-color:var(--cink)}
+#why-b{position:relative;height:44px}#why-b:has(>[hidden]){display:none}#why{width:100%;height:44px;display:flex;align-items:center;gap:10px;text-align:left;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:14px}#why span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#why i{font-style:normal;font-weight:700;text-decoration:underline}
+#why.open{position:absolute;z-index:2;height:auto;max-height:46vh;overflow:auto;align-items:flex-start;box-shadow:0 8px 24px #0008}#why.open span,#why.dup span{white-space:pre-line;overflow:visible}
+#k-l{display:flex;justify-content:space-between;align-items:center;width:100%;padding:2px 10px}#k-l span{font-size:14px;text-decoration:underline}
+#why-b:has(>.dup){height:auto}#why.dup{height:auto;background:#b3181c;border:2px solid #fff;color:#fff;font-size:15px;font-weight:900}
+#low2{display:flex;justify-content:space-between;gap:8px}#low2 button{padding:4px;font-size:15px;font-weight:700;text-decoration:underline}
+#shopf{background:var(--card);border-radius:18px;padding:14px}#sn{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-weight:900}
+#sc{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}#sc button{padding:0;font-size:14px;font-weight:700}#sc i{display:block;height:44px;border-radius:12px;border:2px solid var(--line);margin-bottom:3px}#sc [aria-pressed=true] i{outline:4px solid var(--cink);outline-offset:2px}
+#mem{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#mem input{width:24px;height:24px;accent-color:var(--red)}
+#e-ok[data-dup]{background:var(--card);color:var(--cink);border:2px solid var(--line);font-size:16px}#ed form:has([data-dup]) #e-del{background:#b3181c;color:#fff;border-radius:12px;padding:4px 14px;text-decoration:none}#e-bad{padding:4px 0;font-size:14px;font-weight:700;text-decoration:underline;white-space:nowrap}#e-bad[aria-pressed=true]{text-decoration:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 10px}#e-n:empty{display:none}#k-r[hidden],#mem[hidden]{display:none}
+</style>
+<div id="shade"></div>
+<div id="tray" hidden><button id="tray-h" aria-expanded="false"><b>確かめ待ち</b><i class="num" id="tray-n"></i></button><div id="wait"></div></div>
+<nav><button data-t="home">撮る</button><button data-t="book">帳簿</button><button data-t="rule">店と科目</button></nav>
+<div id="ed" role="dialog" aria-modal="true" aria-label="レシートを確かめる" hidden><form id="ef">
+<div class="top"><button type="button" class="pill" id="e-x">閉じる</button><b id="e-n"></b><button type="button" id="e-bad" aria-pressed="false">うまく撮れてない</button></div>
+<button type="button" id="ph" aria-label="写真を大きくする"><img id="e-img" alt="レシートの写真"><span>大きく見る</span></button>
+<button type="button" class="pill" id="e-o" aria-pressed="false">元の写真を見る</button>
+<div id="why-b"><button type="button" id="why" aria-expanded="false" hidden><span></span><i></i></button></div>
+<div class="fld hl"><label for="e-total">金額</label><input id="e-total" inputmode="numeric" autocomplete="off"></div>
+<div class="fld hl"><label for="e-date">日付</label><input id="e-date" type="date"></div>
+<label class="fld lo">店<input id="e-store" autocomplete="off"></label>
+<div class="fld" id="k-r"><span>科目</span><div><button type="button" id="k-l"><b></b><span>変える</span></button><select id="e-kamoku" aria-label="科目" hidden></select></div></div>
+<label id="mem"><input type="checkbox" id="e-mem"> この店は、次からもこの科目にする</label>
+<div id="pay" role="group" aria-label="支払い方法"></div>
+<label class="fld" id="e-m" hidden>中身<input id="e-memo" autocomplete="off" aria-label="買った物"></label>
+<button class="main" id="e-ok">これで確定</button>
+<div id="low2"><button type="button" id="e-mb" aria-expanded="false">買った物を見る</button><button type="button" id="e-del">このレシートを削除</button></div>
+</form></div>
+<style>
+#live{position:fixed;inset:0;background:#111;color:#fff;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+#l-m{padding:5px 16px;text-align:center;font-weight:900;font-size:19px;line-height:1.35;min-height:64px;display:grid;place-items:center;white-space:pre-line}#l-m.ok{background:#ffd23f;color:#231a02}
+#l-box{position:relative;overflow:hidden;display:grid;place-items:center}#l-v,#l-s{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#l-f{position:absolute;inset:0;width:100%;height:100%}#l-f polygon{fill:#ffd23f26;stroke:#ffd23f;stroke-width:4;stroke-linejoin:round}
+#l-b{display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:10px;padding:14px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#l-t{position:relative;grid-column:1;grid-row:1;justify-self:start;margin-left:6px;width:62px;height:80px;padding:0}#l-t img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:10px;border:3px solid #fff;background:#fff;box-shadow:5px -5px 0 -1px #8a8a8a}#l-t b{position:absolute;right:-12px;top:-14px;min-width:32px;height:32px;border-radius:16px;background:#ffd23f;color:#231a02;display:grid;place-items:center;font-size:18px;font-weight:900}
+#l-own{grid-column:1;grid-row:1;justify-self:start;z-index:1;background:#111;border:2px solid #fff;border-radius:16px;padding:8px 10px;font-weight:900;line-height:1.25}#l-go{grid-column:2;grid-row:1;width:80px;height:80px;border-radius:50%;background:#d92f32;border:6px solid #fff}#l-go:disabled{opacity:.35}
+#l-x{grid-column:3;grid-row:1;justify-self:end;white-space:pre;line-height:1.25;border:2px solid #fff;border-radius:16px;padding:8px 12px;font-weight:900;font-size:clamp(14px,4.5vw,17px);min-height:50px}#l-x.on{background:#ffd23f;color:#231a02;border-color:#ffd23f}
+</style>
+<div id="live" role="dialog" aria-modal="true" aria-label="カメラ" hidden><p id="l-m" role="status"></p><div id="l-box"><video id="l-v" autoplay playsinline muted></video><img id="l-s" alt="" hidden><svg id="l-f" aria-hidden="true"><polygon/></svg></div><div id="l-b"><button id="l-own" hidden>本体の<br>カメラ</button><button id="l-t" aria-label="撮ったレシートを確かめる" hidden><img alt=""><b></b></button><button id="l-go" aria-label="撮る"></button><button id="l-x"></button></div></div>
+<script src="./kamera.js?v=1-1"></script>
+<script src="./yomu.js?v=1-1"></script>
+<script src="./tsunagi.js?v=1-1"></script>
+<script src="./app.js?v=1-1"></script>
+</body></html>
