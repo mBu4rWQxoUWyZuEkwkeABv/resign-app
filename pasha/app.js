@@ -92,7 +92,7 @@ const read=async(id,b)=>{await ready;const t=Date.now(),x0=S.items.get(id);if(!x
     catch(e){return e?.code==='login'?ng('グーグルにログインすると、自動で読みます。','login'):ng(DE[e?.code]&&e.code!=='net'?DE[e.code]:'うまく読めませんでした。電波を確かめて「もう一度読む」か、手で入れてください。','read')}}
   if(!S.items.has(id))return;const j=judge(text),p=pick(text),s=shopOf(text);
   const miss=[!j.total&&'金額',!j.date&&'日付',!s.store&&'店'].filter(Boolean),note=j.why&&!j.hikae?`（${j.why}）`:'';
-  const ask=miss.length?[`写真を見て、${miss.join('と')}を入れてください${note}。`]:!s.sure?['店の名前が合っているか、確かめてください。']:[];
+  const ask=miss.length?[`写真を見て、${miss.join('と')}を入れてください${note}。${j.loose?'日付も、合っているか見てください。':''}`]:j.loose?['日付が合っているか、写真と見比べてください。']:!s.sure?['店の名前が合っているか、確かめてください。']:[];
   put(id,{st:'check',err:'',again:'',total:j.total,date:j.date,pay:p.pay,store:s.store,total8:0,memo:'',kamoku:find(s.store)?.[1]||'',ask,hand:j.hand,hikae:j.hikae,charge:isCg(text),g:{total:j.read,put:j.total,date:j.date,store:s.store,pay:p.pay,n:p.n,by:j.by,why:j.why,nos:x0.demo?[]:numbers(text),text:text.slice(0,1500),ms:Date.now()-t},readMs:Date.now()-t})};
 // 後から読み直す時、もう手で入れ始めている1枚には触らない
 const reread=id=>{const x=S.items.get(id);if(x?.st!=='check'||!x.again)return;if(S.open===id){const c=cur();if(c.total||c.date||c.store)return}put(id,{st:'read',err:'',again:''});read(id)};

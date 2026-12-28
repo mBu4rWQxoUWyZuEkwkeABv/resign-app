@@ -85,5 +85,6 @@ const tidy=(cv,p=seek(cv))=>{const W=cv.width,H=cv.height;if(!p)return null;
   for(let x=0;x<w;x++){push(x,0);push(x,h-1)}for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
   while(qs.length){const i=qs.pop(),x=i%w,y=i/w|0;push(x-1,y);push(x+1,y);push(x,y-1);push(x,y+1)}
   const near=(x,y)=>{if(x>bx1+3&&x<w-bx1-3&&y>by1+3&&y<h-by1-3)return 0;const i=y*w+x;return seen[i]||(x>2&&seen[i-3])||(x<w-3&&seen[i+3])||(y>2&&seen[i-3*w])||(y<h-3&&seen[i+3*w])};
-  for(let y=0,i=0;y<h;y++){const Y=y/B,yi=Y|0,fy=Y-yi;for(let x=0;x<w;x++,i+=4){const X=x/B,xi=X|0,fx=X-xi,j=yi*gw+xi;for(let c=0;c<3;c++){const g=bg[c],m=(g[j]*(1-fx)+g[j+1]*fx)*(1-fy)+(g[j+gw]*(1-fx)+g[j+gw+1]*fx)*fy,v=t[i+c]/m;t[i+c]=near(x,y)?255:v>.93?255:Math.max(0,(v-.12)*315)}}}
+  // 薄い印刷（年・月・日など）が消えないように、白でない所は少し濃くする
+  for(let y=0,i=0;y<h;y++){const Y=y/B,yi=Y|0,fy=Y-yi;for(let x=0;x<w;x++,i+=4){const X=x/B,xi=X|0,fx=X-xi,j=yi*gw+xi;for(let c=0;c<3;c++){const g=bg[c],m=(g[j]*(1-fx)+g[j+1]*fx)*(1-fy)+(g[j+gw]*(1-fx)+g[j+gw+1]*fx)*fy,v=t[i+c]/m;t[i+c]=near(x,y)||v>.93?255:255*Math.pow(Math.max(0,(v-.12)/.81),1.7)}}}
   ox.putImageData(im,0,0);o.quad=p.q.flat().map(v=>+v.toFixed(3));return o};

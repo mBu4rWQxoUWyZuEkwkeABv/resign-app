@@ -30,6 +30,14 @@ const judge = raw => {
     const year = m && [now, now - 1].find(y => (y - 2018) % 10 === +m[1]);
     if (year && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) date = year + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
   }
+  // 印刷の「年・月・日」が薄くて読まれず、「令和 8 12 16」と数字だけ残ったり、「今和8~12月16日」になることがある（2026-12-28 iPad）。
+  // 「和」か「入金日」のすぐ後に3つ並び、年が今年か去年で、今日より先でない時だけ使う。確かめてもらうため loose を付ける
+  let loose = false;
+  if (!date) {
+    const m = text.match(/(?:[令冷合今全]\s*和|入金日\S?)[\s・.]*(\d{1,2})[\s年月日・.\/,|~〜～ー-]{1,5}(\d{1,2})[\s年月日・.\/,|~〜～ー-]{1,5}(\d{1,2})(?![\d月,%])/), t = new Date();
+    const year = m && [t.getFullYear(), t.getFullYear() - 1].find(y => y - 2018 === +m[1]), d = year && new Date(year, m[2] - 1, +m[3]);
+    if (d && d.getMonth() === m[2] - 1 && d.getDate() === +m[3] && d <= t) { date = year + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0'); loose = true; }
+  }
   const seven = g.by.includes('¥を7と読んだ');
   // 手書きの領収書によくある決まり文句があり、レジの印字（合計・お釣り・小計）がない物は、手書きとみなす
   const hand = /但|上記.{0,10}(正に|領収|領取|受)/.test(text) && !/合\s*計|小\s*計|釣|つり/.test(text);
@@ -42,7 +50,7 @@ const judge = raw => {
   else if (hikae) why = '控えのようです';
   else if (seven) why = '¥を7と読んだかもしれません';
   else if (g.n < 2) why = '金額に自信がありません';
-  return { total: why ? 0 : g.total, date, read: g.total, by: g.by.join('・'), why, hikae, hand };
+  return { total: why ? 0 : g.total, date, read: g.total, by: g.by.join('・'), why, hikae, hand, loose };
 };
 
 // 店を決めるための番号。登録番号（T＋13桁）と電話番号を全部拾う
