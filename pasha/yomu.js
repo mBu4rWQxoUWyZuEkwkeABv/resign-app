@@ -62,7 +62,12 @@ const numbers = raw => {
 };
 // 初めての店の名前の下書き。会社の名前らしい行だけを使い、自信のない物は空ける
 const shopLine = raw => {
-  for (const line of String(raw || '').split('\n').slice(0, 25)) {
+  // 「連絡先：今治国分郵便局」のように、店と書いてある物をいちばん先に使う
+  const said = String(raw || '').normalize('NFKC').match(/(?:連絡先|取扱店|店舗名|店名|発行元|発行者|発行店)\s*:\s*(\S{3,24}?)(?=\s|TEL|電話|$)/i);
+  if (said && !/TEL|電話|\d{3}|様/i.test(said[1])) return said[1];
+  const lines = String(raw || '').split('\n').map(l => l.trim());
+  for (const [i, line] of lines.slice(0, 25).entries()) {
+    if (/^[様樣]/.test(lines[i + 1] || '')) continue; // 次の行が「様」なら、店ではなく宛名
     const t = line.normalize('NFKC').replace(/\s+/g, ' ').trim();
     if (t.length < 4 || t.length > 30 || /様|御中|殿|但|領収|登録|印紙|番号|\d{5}/.test(t)) continue;
     if (/株式会社|有限会社|合同会社|\(株\)|\(有\)|(店|商店|商会|モータース|サイクル|センター|郵便局|給油所|SS|工場)$/.test(t)) return t;

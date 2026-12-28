@@ -4,9 +4,9 @@
 <meta name="theme-color" content="#ffd23f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="パシャ帳">
-<meta name="ban" content="1-2">
+<meta name="ban" content="1-3">
 <title>パシャ帳</title>
-<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png?v=2"><link rel="icon" href="./icon-192.png?v=2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -120,7 +120,7 @@ nav button{flex:0 1 200px;min-height:54px;font-weight:900;border-radius:14px;fon
 #ph.z{position:fixed;inset:0;z-index:3;border-radius:0;overflow:auto;background:#111}#ph.z img{position:static;height:auto;width:min(170vw,1100px);max-width:none}#ph.z span{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#231a02;color:#fff;border:2px solid #fff;font-size:17px;padding:11px 20px;border-radius:14px}
 #e-o{display:none}#ph.z+#e-o{display:block;position:fixed;z-index:4;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#231a02;color:#fff;border-color:#fff;min-height:54px}
 .fld{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:8px;font-weight:700}#ed .fld input{padding-block:4px}
-.hl{grid-template-columns:44px 1fr}.hl label{font-weight:900;font-size:17px}#ed .hl input{min-height:58px;border:3px solid var(--cink);font-weight:900;font-variant-numeric:tabular-nums}#e-total{font-size:32px}#e-date{font-size:24px}
+.hl{grid-template-columns:44px minmax(0,1fr)}.hl label{font-weight:900;font-size:17px}#ed .hl input{min-height:58px;border:3px solid var(--cink);font-weight:900;font-variant-numeric:tabular-nums}#e-total{font-size:32px}#e-date{font-size:24px;-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left}#e-date::-webkit-date-and-time-value{text-align:left;margin:0}
 @media (max-height:600px){#ed .hl input{height:50px;min-height:50px}}
 #ed .lo{grid-template-columns:44px 1fr;font-size:14px;font-weight:500}#ed .lo input{min-height:44px;border-width:1px;font-size:15px;font-weight:500}
 #pay{display:flex;gap:5px}#pay button{flex:1 1 auto;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:4px 2px;font-weight:700;font-size:clamp(11.5px,3.7vw,16px);white-space:nowrap}#pay [aria-pressed=true]{background:var(--cink);color:var(--card);border-color:var(--cink)}
@@ -163,8 +163,8 @@ nav button{flex:0 1 200px;min-height:54px;font-weight:900;border-radius:14px;fon
 #l-x{grid-column:3;grid-row:1;justify-self:end;white-space:pre;line-height:1.25;border:2px solid #fff;border-radius:16px;padding:8px 12px;font-weight:900;font-size:clamp(14px,4.5vw,17px);min-height:50px}#l-x.on{background:#ffd23f;color:#231a02;border-color:#ffd23f}
 </style>
 <div id="live" role="dialog" aria-modal="true" aria-label="カメラ" hidden><p id="l-m" role="status"></p><div id="l-box"><video id="l-v" autoplay playsinline muted></video><img id="l-s" alt="" hidden><svg id="l-f" aria-hidden="true"><polygon/></svg></div><div id="l-b"><button id="l-own" hidden>本体の<br>カメラ</button><button id="l-t" aria-label="撮ったレシートを確かめる" hidden><img alt=""><b></b></button><button id="l-go" aria-label="撮る"></button><button id="l-x"></button></div></div>
-<script src="./kamera.js?v=1-2"></script>
-<script src="./yomu.js?v=1-2"></script>
-<script src="./tsunagi.js?v=1-2"></script>
-<script src="./app.js?v=1-2"></script>
+<script src="./kamera.js?v=1-3"></script>
+<script src="./yomu.js?v=1-3"></script>
+<script src="./tsunagi.js?v=1-3"></script>
+<script src="./app.js?v=1-3"></script>
 </body></html>
