@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#ffd23f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="パシャ帳">
-<meta name="ban" content="1-5">
+<meta name="ban" content="1-6">
 <title>パシャ帳</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png?v=4"><link rel="icon" href="./icon-192.png?v=4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -44,6 +44,7 @@ body[data-tab=home]{overflow:hidden;background:var(--paint,var(--bg)) no-repeat}
 #mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,24px)}#mid h1{font:400 var(--fs,44px)/1.15 "RocknRoll One","Zen Maru Gothic",sans-serif;text-align:center;white-space:nowrap}#v-home{position:relative}#tag{position:absolute;top:73.75%;left:calc(50% + var(--cw)/2);width:calc(50vw - var(--cw)/2);transform:translateY(-50%);text-align:center;line-height:1;font-weight:900;letter-spacing:.06em;white-space:nowrap;color:var(--tg,var(--bg));pointer-events:none}#tag.up{top:0;left:6px;width:auto;transform:none;line-height:44px;font-size:13px;letter-spacing:.04em;color:var(--ink)}#mid strong{font-size:19px;font-weight:900}
 #cam{position:relative;width:clamp(138px,40vw,172px);aspect-ratio:1;border-radius:50%;color:var(--on);background:conic-gradient(from 20deg,#f7f7f5,#9b9c9e,#fdfdfc,#b5b6b8,#88898c,#f4f4f2,#a4a5a8,#fff,#8f9093,#f7f7f5);box-shadow:0 0 0 2px #0006,0 5px 0 #0003;display:grid;place-items:center;cursor:pointer;margin-top:4px}
 #cam::before{content:"";position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle,#0000 0 52%,#0004 53% 55%,#0000 56%),radial-gradient(ellipse 46% 26% at 36% 20%,#ffffffb0,#fff0 75%),radial-gradient(ellipse 30% 12% at 62% 88%,#ffffff50,#fff0 80%),radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--red) 82%,#fff) 0,var(--red) 45%,color-mix(in srgb,var(--red) 62%,#000) 100%);box-shadow:0 0 0 3px #1b1b1b,inset 0 0 0 3px #0003,inset 0 -6px 14px #0005}
+#hin{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);color:var(--cink);border-radius:16px;padding:7px 8px 7px 16px;margin-top:4px;font-size:15px;font-weight:700;line-height:1.35}#hin button{flex:none;background:var(--red);color:var(--on);border-radius:12px;padding:4px 18px;font-weight:900}
 #demo2{text-decoration:underline;font-weight:700}
 #band{position:relative;align-self:stretch;display:grid;place-items:center}#deco{position:absolute;left:50%;top:0;width:100vw;height:100%;transform:translateX(-50%);fill:none;pointer-events:none}#deco path{vector-effect:non-scaling-stroke;stroke:var(--s0,none);stroke-width:32}#deco .a{stroke:var(--s1);stroke-width:26}#deco .b{stroke:var(--s2);stroke-width:8}:root[data-c=navy] #deco .b{stroke-width:4}:root[data-c=navy] #low>*{background:#0b234066;border-color:#dfe3e6}
 #low{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0 calc(14px + env(safe-area-inset-bottom,0px))}#low>*{min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 6px;font-weight:900;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:16px;background:var(--bg)}#low svg{width:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}body.has #low{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
@@ -61,6 +62,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 <p id="note" role="status" hidden></p>
 <section id="v-home">
 <button id="sum" aria-label="帳簿を開く"><span id="hm"></span><b class="num" id="ht"></b></button>
+<div id="hin" role="status" hidden><span id="hin-t"></span><button type="button" id="hin-go">ログイン</button></div>
 <div id="mid"><h1 id="shop">パシャ帳</h1><div id="band"><svg id="deco" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 26H70C150 26 150 118 250 118H410"/><path class="a" d="M-10 26H70C150 26 150 118 250 118H410"/><path class="b" d="M-10 50H62C142 50 142 142 242 142H410"/></svg><label id="cam"><input type="file" id="f-cam" accept="image/*" capture="environment" aria-label="レシートを撮る"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 11h9l4-7h14l4 7h9v25H4z"/><circle cx="24" cy="23" r="8"/></svg></label><span id="tag"></span></div><strong>レシートを撮る</strong><button id="demo2" hidden>はじめての方は、見本で練習</button></div>
 <div id="low"><label><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.4"/></svg>写真から選ぶ<input type="file" id="f-pick" accept="image/*" multiple></label><button id="to-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zm0 0v14"/></svg>帳簿</button></div>
 </section>
@@ -163,8 +165,8 @@ nav button{flex:0 1 200px;min-height:54px;font-weight:900;border-radius:14px;fon
 #l-x{grid-column:3;grid-row:1;justify-self:end;white-space:pre;line-height:1.25;border:2px solid #fff;border-radius:16px;padding:8px 12px;font-weight:900;font-size:clamp(14px,4.5vw,17px);min-height:50px}#l-x.on{background:#ffd23f;color:#231a02;border-color:#ffd23f}
 </style>
 <div id="live" role="dialog" aria-modal="true" aria-label="カメラ" hidden><p id="l-m" role="status"></p><div id="l-box"><video id="l-v" autoplay playsinline muted></video><img id="l-s" alt="" hidden><svg id="l-f" aria-hidden="true"><polygon/></svg></div><div id="l-b"><button id="l-own" hidden>本体の<br>カメラ</button><button id="l-t" aria-label="撮ったレシートを確かめる" hidden><img alt=""><b></b></button><button id="l-go" aria-label="撮る"></button><button id="l-x"></button></div></div>
-<script src="./kamera.js?v=1-5"></script>
-<script src="./yomu.js?v=1-5"></script>
-<script src="./tsunagi.js?v=1-5"></script>
-<script src="./app.js?v=1-5"></script>
+<script src="./kamera.js?v=1-6"></script>
+<script src="./yomu.js?v=1-6"></script>
+<script src="./tsunagi.js?v=1-6"></script>
+<script src="./app.js?v=1-6"></script>
 </body></html>

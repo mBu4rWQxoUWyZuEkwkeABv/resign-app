@@ -207,7 +207,7 @@ const kick=async w=>{if(w===true)dv.want=true;if(dv.run||!db||!guguru.alive()||!
     if(e1){dv.cfg.err={code:String(e1.code||''),msg:String(e1.message||'').slice(0,300),at:Date.now()};cfgSet().catch(()=>{});dv.err=DE[e1.code]||DE.tool;if(S.tab!=='book'&&!live&&(pend().length||dv.del.size))say('ドライブに入っていない物があります。帳簿から入れ直せます。')}
     draw();if(!e1&&(dv.want||pend().length))setTimeout(kick)}};
 // 帳簿を開いた時と、表を見て戻ってきた時に、表の直しを取りに行く
-const peek=ms=>{if(S.tab==='book'&&Date.now()-dv.pt>ms)kick(true)};document.addEventListener('visibilitychange',()=>{if(!document.hidden)peek(5000)});
+const peek=ms=>{if(S.tab==='book'&&Date.now()-dv.pt>ms)kick(true)};document.addEventListener('visibilitychange',()=>{if(document.hidden)return;peek(5000);if(S.tab==='home')drawHin()});
 const mons=a=>[...new Set(a)].sort().map(m=>(m.slice(0,4)===now().slice(0,4)?'':m.slice(0,4)+'年')+ +m.slice(5)+'月').join('・');
 const drawDrv=()=>{const p=pend().filter(([,x])=>!nameOnly(x)),n=p.length,g=dv.del.size,L=(u,t)=>`<a href="https://${u}" target="_blank" rel="noopener">${t}</a>`,f=dv.cfg.ids['f:'+S.m],s=dv.cfg.ids['s:'+S.m.slice(0,4)],on=guguru.alive();
   $('drv').innerHTML=!db?'':(dv.run?(n||g?`<span>ドライブに入れています…${n?`（残り ${n}枚）`:''}</span>`:'<span>表を見ています…</span>'):n||g?`<span>${n?`まだドライブに入っていません<br>${n}枚（${mons(p.map(([,x])=>x.date.slice(0,7)))}の分）`:'削除が、まだドライブの表に入っていません'}</span><button type="button" id="drv-go">入れる</button>`:dv.okd.length?`<span>ドライブに入れました<br>${dv.okd.length}枚（${mons(dv.okd)}の分）</span>`:all().some(([,x])=>x.st==='done'&&!x.demo)?'<span>ドライブ保存ずみ</span>':on?'':'<span>前に入れた分は、ログインすると出ます</span>')
@@ -217,6 +217,10 @@ const drawDrv=()=>{const p=pend().filter(([,x])=>!nameOnly(x)),n=p.length,g=dv.d
     +(dv.back?`<p>ドライブの表から ${dv.back}枚 を戻しました</p>`:'')
     +(dv.fixd.length?`<p>表で直した分を、アプリに入れました<br>${dv.fixd.slice(0,3).map(esc).join('<br>')}${dv.fixd.length>3?`<br>ほか${dv.fixd.length-3}枚`:''}</p>`:'')
     +(dv.odd.length?`<p>${dv.odd.slice(0,3).map(esc).join('<br>')}${dv.odd.length>3?`<br>ほか${dv.odd.length-3}件`:''}</p>`:'')};
+// 最初の画面の案内。ログインが要る時だけ出す（帳簿を開かなくても気づけるように）
+let hinNg='';const drawHin=()=>{const o=!!db&&!guguru.alive()&&!dv.run&&!guguru.busy();$('hin').hidden=!o;if(!o)return;const n=pend().filter(([,x])=>!nameOnly(x)).length+dv.del.size,r=all().filter(([,x])=>x.st==='check'&&x.again==='login').length;
+  $('hin-t').textContent=hinNg||(n?`まだドライブに入っていない物が${n}つあります`:r?`ログインすると、待っている${r}枚を読みます`:guguru.mail()?'ログインすると、帳簿が新しくなります':'はじめに、グーグルにログインします')};
+$('hin-go').onclick=async()=>{hinNg='';const p=signIn(t=>{hinNg=t});await p;drawHin()};
 // ログインの窓は、指で押した時にすぐ開く。うまくいったら whenIn が続きをする
 const signIn=async tell=>{const r=await guguru.login();if(!r.ok&&r.code!=='again')tell?.(loginText(r.code));return r.ok};
 $('drv').onclick=$('drvm').onclick=e=>{if(e.target.id==='drv-go')guguru.alive()?kick():signIn(t=>{dv.err=t;drawDrv()});if(e.target.id==='drv-all'){dv.force=true;guguru.alive()?kick(true):signIn(t=>{dv.err=t;drawDrv()})}};
@@ -264,7 +268,7 @@ function draw(){
     $('csv').disabled=!l.length;$('csv').style.opacity=l.length?1:.45;
     const a=all().filter(([,x])=>x.st==='done'&&x.fixMs),av=k=>a.reduce((s,[,x])=>s+(x[k]||0),0)/a.length;
     $('stat').innerHTML=a.length?[['確かめる時間',Math.round(av('fixMs')/1000)+'秒'],['手直し',av('fixes').toFixed(1)+'か所'],['表で決まった',Math.round(a.filter(([,x])=>x.by==='table').length/a.length*100)+'%']].map(([k,v])=>`<div><b class="num">${v}</b>${k}</div>`).join(''):'<div style="grid-column:1/-1">確定すると、1枚あたりの手間がここに出ます。</div>'}
-  if(S.tab==='book')drawDrv();
+  if(S.tab==='book')drawDrv();if(S.tab==='home')drawHin();
   if(S.tab==='book'&&pro){showTimes();const a=all().filter(([,x])=>x.st==='done'&&!x.demo&&x.g&&x.doneAt).map(e=>e[1]),n=a.length,T=[['金額','put','total'],['日付','date','date'],['店','store','store'],['支払い','pay','pay']];
     $('cmp').innerHTML=n?`<table><tr><th>${n}枚</th><th>自動で合った</th><th>直した</th><th>空いていた</th></tr>${T.map(([t,g,k])=>{const no=a.filter(x=>!x.g[g]||x.g[g]==='不明').length,ok=a.filter(x=>x.g[g]&&x.g[g]!=='不明'&&String(x.g[g])===String(x[k])).length;return`<tr><td>${t}</td><td class="num">${ok}</td><td class="num">${n-no-ok}</td><td class="num">${no}</td></tr>`}).join('')}</table><p>確定した時の中身を正しい答えとして数えています。</p>`:'レシートを確定すると、自動で合った数が、ここに出ます。'}
   const cs=S.cands(),tb=document.querySelector('[data-t=rule]');tb.textContent=cs.size?`店と科目 ${cs.size}`:'店と科目';
@@ -412,8 +416,8 @@ $('see').onclick=async()=>{const m=$('see-m');if(!m.value.trim()||!m.checkValidi
 $('see-m').value=memo1.get(longBox,'lisa')||'';
 
 // ログインできた時に、待っていた物を進める
-guguru.whenIn(()=>{dv.err='';if(!$('more').hidden)drawAcc();draw();for(const [id,x] of S.items)if(x.st==='check'&&x.again==='login')reread(id);if(S.open)bring(S.open);kick(true)});
-setInterval(()=>{if(S.tab==='book')drawDrv()},30000);
+guguru.whenIn(()=>{dv.err=hinNg='';if(!$('more').hidden)drawAcc();draw();for(const [id,x] of S.items)if(x.st==='check'&&x.again==='login')reread(id);if(S.open)bring(S.open);kick(true)});
+setInterval(()=>{if(S.tab==='book')drawDrv();if(S.tab==='home')drawHin()},30000);
 
 // 開いた時の時間（ミリ秒）
 const tm={js:Math.round(performance.now())},times=[];

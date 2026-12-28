@@ -1,8 +1,8 @@
 'use strict';
-// レシートの枠を探す所と、切り抜いて白くする所。パシャ帳の試し版（版 1798261112-d668）からそのまま写した。直す時は両方をそろえる。
+// レシートの枠を探す所と、切り抜いて白くする所。もとはパシャ帳の試し版（版 1798261112-d668）。1の6から、ここだけで直している（試し版とは中身が違う）。
 let messy = 0, due = 0; // due：枠探しを打ち切る時刻
 // 白い紙を探す。{x,y,w,h,q:四隅}（0〜1）か null。明るさだけで見つからない時は、紙と色合いの違う所（机の照り返し・指）を暗くして、もう一度探す
-const paper=(px,w,h)=>{const n=w*h,g=new Uint8Array(n),hs=new Uint32Array(256);let nc=0;for(let i=0;i<n;i++){const a=px[i*4],b=px[i*4+1],c=px[i*4+2],M=Math.max(a,b,c),v=Math.max(0,M-1.3*(M-Math.min(a,b,c)))|0;g[i]=v}
+const find=(px,w,h)=>{const n=w*h,g=new Uint8Array(n),hs=new Uint32Array(256);let nc=0;for(let i=0;i<n;i++){const a=px[i*4],b=px[i*4+1],c=px[i*4+2],M=Math.max(a,b,c),v=Math.max(0,M-1.3*(M-Math.min(a,b,c)))|0;g[i]=v}
   const m0=messy,r=core(g,w,h);if(performance.now()>due)return r;
   for(let y=h*.25|0;y<h*.75;y++)for(let x=w*.2|0;x<w*.8;x++){hs[g[y*w+x]]++;nc++}let t=255,m=0;while(t>0&&(m+=hs[t])<nc*.05)t--;if(t<70)return r;t*=.75;
   const A=[],B=[],lg=(p,q)=>Math.log((p+8)/(q+8)),md=a=>a.sort((x,y)=>x-y)[a.length>>1]||0;for(let y=h*.25|0;y<h*.75;y+=2)for(let x=w*.2|0;x<w*.8;x+=2){const i=y*w+x;if(g[i]>t){const k=i*4;A.push(lg(px[k+2],px[k]));B.push(lg(px[k+1],px[k]))}}
@@ -65,6 +65,32 @@ const core=(g,w,h)=>{
   // 辺が画面の端に乗っている・ゆがみが大きい枠は、ほかの紙や台紙まで拾っている。間違った枠は出さず、切り抜きもしない
   if(off(Q)){messy=Date.now();return null}
   return{s:top.s,x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h,q:Q.map(([x,y])=>[x/w,y/h])}};
+// 見つけた枠を、紙の色の境目に寄せる。机の照り返しが紙とつながって、枠が机の方へ広がる時のため。寄せた方が縁がはっきりする辺だけ動かす
+const fit=(px,w,h,q0)=>{const Q=q0.map(([x,y])=>[x*w,y*h]),n=w*h,L=new Uint8Array(n),B=new Uint8Array(n*3);
+  // 字を消すため、まわり3×3のいちばん明るい点を使う
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let b=-1,k=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=w||Y>=h)continue;const z=(Y*w+X)*4,v=Math.max(px[z],px[z+1],px[z+2]);if(v>b){b=v;k=z}}const i=y*w+x;L[i]=b;B[i*3]=px[k];B[i*3+1]=px[k+1];B[i*3+2]=px[k+2]}
+  const lg=(p,r)=>Math.log((p+8)/(r+8)),md=a=>a.sort((x,y)=>x-y)[a.length>>1]||0,at=(x,y)=>Math.min(h-1,Math.max(0,y|0))*w+Math.min(w-1,Math.max(0,x|0)),mix=(u,v)=>[0,1].map(c=>(Q[0][c]*(1-u)+Q[1][c]*u)*(1-v)+(Q[3][c]*(1-u)+Q[2][c]*u)*v);
+  const A=[],C=[],V=[];for(let u=.3;u<.95;u+=.05)for(let v=.15;v<.9;v+=.05){const i=at(...mix(u,v));A.push(lg(B[i*3+2],B[i*3]));C.push(lg(B[i*3+1],B[i*3]));V.push(L[i])}
+  const a0=md(A),c0=md(C),v0=md(V),isP=i=>L[i]>v0*.6&&Math.abs(lg(B[i*3+2],B[i*3])-a0)+Math.abs(lg(B[i*3+1],B[i*3])-c0)<.13;
+  // 辺の内と外の色の差（0〜1）
+  const step=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l;let s=0;for(let k=1;k<30;k++){const x=a[0]+(b[0]-a[0])*k/30,y=a[1]+(b[1]-a[1])*k/30;s+=(isP(at(x-nx*2.5,y-ny*2.5))?1:0)-(isP(at(x+nx*2.5,y+ny*2.5))?1:0)}return s/29};
+  const E=Q.map((a,i)=>[a,Q[(i+1)%4]]);let moved=false;
+  for(let i=0;i<4;i++){const [a,b]=E[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,o=E[(i+2)%4],D=Math.min(...[0,1].map(k=>Math.abs((o[k][0]-a[0])*nx+(o[k][1]-a[1])*ny))),pts=[];
+    for(let k=1;k<26;k++){const t=k/26,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,lo=-D*.05;let c=0,top=0,d0=lo;for(let d=lo;d<D*.4;d+=.5){c+=isP(at(x+nx*d,y+ny*d))?-1:1;if(c>top){top=c;d0=d+.5}}pts.push([t,d0])}
+    // 外れた点に引っぱられない直線
+    const sl=[];for(let p=0;p<pts.length;p++)for(let r=p+5;r<pts.length;r++)sl.push((pts[r][1]-pts[p][1])/(pts[r][0]-pts[p][0]));const m=md(sl),c=md(pts.map(([t,d])=>d-m*t)),hit=pts.filter(([t,d])=>Math.abs(d-m*t-c)<1.8).length;
+    if(hit<16||Math.max(Math.abs(c),Math.abs(c+m))<2)continue;const e=[[a[0]+nx*c,a[1]+ny*c],[b[0]+nx*(c+m),b[1]+ny*(c+m)]];if(step(...e)<Math.max(.6,step(a,b)+.12))continue;E[i]=e;moved=true}
+  if(!moved)return null;
+  const X=([a,b],[c,d])=>{const p=b[0]-a[0],q=b[1]-a[1],r=d[0]-c[0],s=d[1]-c[1],t=((c[0]-a[0])*s-(c[1]-a[1])*r)/(p*s-q*r);return[a[0]+p*t,a[1]+q*t]},R=[0,1,2,3].map(i=>X(E[(i+3)%4],E[i]));
+  return R.every(([x,y])=>x>-2&&y>-2&&x<w+2&&y<h+2)?R.map(([x,y])=>[Math.min(1,Math.max(0,x/w)),Math.min(1,Math.max(0,y/h))]):null};
+// 机の照り返しは、紙と違って縁がぼんやりしている。四辺のうち、はっきりした縁が足りない物は紙ではない
+const real=(px,w,h,q0)=>{const Q=q0.map(([x,y])=>[x*w,y*h]),v=(x,y)=>{x=Math.min(w-2,Math.max(1,Math.round(x)));y=Math.min(h-2,Math.max(1,Math.round(y)));let s=0;for(const [i,j,k] of [[0,0,4],[1,0,1],[-1,0,1],[0,1,1],[0,-1,1]]){const z=((y+j)*w+x+i)*4;s+=k*Math.max(px[z],px[z+1],px[z+2])}return s/8},md=a=>a.sort((x,y)=>x-y)[a.length>>1];
+  const C=[],K=[];for(let i=0;i<4;i++){const a=Q[i],b=Q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l,c=[],s=[];
+    for(let k=0;k<25;k++){const t=.08+.84*k/24,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,g=(f,...ds)=>f(...ds.map(d=>v(x+nx*d,y+ny*d))),I=g(Math.max,-1.5,-2.5,-3.5,-4.5),O=g(Math.min,1.5,2.5,3.5),I8=g(Math.max,-6,-8,-10,-12),O8=g(Math.min,6,8,10);c.push((I-O)/(I+8));s.push((I-O)/Math.max(8,Math.max(I,I8)-Math.min(O,O8)))}C.push(md(c));K.push(md(s))}
+  let A=0;for(let i=0;i<4;i++){const a=q0[i],b=q0[(i+1)%4];A+=(a[0]*b[1]-b[0]*a[1])/2}
+  // 白っぽい机の上の紙も差が小さいので、差が小さい時は縁のはっきりさで見る。小さい枠は間違いが多いので厳しく
+  C.sort((x,y)=>x-y);K.sort((x,y)=>x-y);return!(C[3]<.24&&K[1]+K[2]<(A<.08?1.38:1.05)||C[3]>=.24&&C[2]<.2&&K[2]<.7)};
+const paper=(px,w,h)=>{const r=find(px,w,h);if(!r)return r;const q=fit(px,w,h,r.q);if(q){const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);r.q=q;r.x=Math.min(...xs);r.y=Math.min(...ys);r.w=Math.max(...xs)-r.x;r.h=Math.max(...ys)-r.y}return real(px,w,h,r.q)?r:null};
 // 切り抜いて、まっすぐにして、紙を白くする。紙が見つからなければ null
 const seek=cv=>{due=performance.now()+1800;const k=360/Math.max(cv.width,cv.height),s=document.createElement('canvas'),sw=s.width=Math.round(cv.width*k),sh=s.height=Math.round(cv.height*k),sx=s.getContext('2d',{willReadFrequently:true});sx.drawImage(cv,0,0,sw,sh);return paper(sx.getImageData(0,0,sw,sh).data,sw,sh)};
 const tidy=(cv,p=seek(cv))=>{const W=cv.width,H=cv.height;if(!p)return null;
@@ -85,6 +111,18 @@ const tidy=(cv,p=seek(cv))=>{const W=cv.width,H=cv.height;if(!p)return null;
   for(let x=0;x<w;x++){push(x,0);push(x,h-1)}for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
   while(qs.length){const i=qs.pop(),x=i%w,y=i/w|0;push(x-1,y);push(x+1,y);push(x,y-1);push(x,y+1)}
   const near=(x,y)=>{if(x>bx1+3&&x<w-bx1-3&&y>by1+3&&y<h-by1-3)return 0;const i=y*w+x;return seen[i]||(x>2&&seen[i-3])||(x<w-3&&seen[i+3])||(y>2&&seen[i-3*w])||(y<h-3&&seen[i+3*w])};
+  // 紙の端は少し曲がっているので、四角く切っても机が細く残る。端から7%までの間で、紙と机の境目をなめらかな線でたどり、外側を白くする
+  const cut=[0,1,2,3].map(sd=>{const side=sd<2,far=sd%2,N=side?h:w,M=side?w:h,D=Math.round(M*.07),n=Math.ceil(N/3),m=Math.ceil(D/2),gi=Math.min((side?gw:gh)-1,Math.ceil(M*.09/B)),cost=new Float32Array(n*(m+1));
+    // 机らしさ：色が違う・暗い ＝ 外（−）、紙の色 ＝ 内（＋）
+    const e=new Float32Array(n*m);for(let r=0;r<n;r++){const a=Math.min(N-1,r*3),ga=Math.min((side?gh:gw)-1,Math.round(a/B)),gx=far?(side?gw:gh)-1-gi:gi,G=side?ga*gw+gx:gx*gw+ga,R=bg[0][G],K=bg[1][G],U=bg[2][G];
+      for(let k=0;k<m;k++){const d=far?M-1-k*2:k*2,j=((side?a*w+d:d*w+a))*4,x=t[j]/R,y=t[j+1]/K,z=t[j+2]/U,V=Math.max(x,y,z);e[r*m+k]=Math.min(1,Math.max(-1.3,1-Math.max((V-Math.min(x,y,z))/V/.1,(1-V)/.22)))}}
+    // 字も紙の色と違うが、辺に沿って途切れる。机は途切れずに続くので、前後が続いている所だけを机とみなす（端ぎりぎりの数字を消さないため）
+    const T=Math.max(12,Math.round(n*.035));for(let k=0;k<m;k++){const u=new Int32Array(n+1);for(let r=0;r<n;r++)u[r+1]=u[r]+(e[r*m+k]<0?1:0);
+      for(let r=0;r<n;r++){const a=Math.max(0,r-T),b=Math.min(n,r+T+1),v=e[r*m+k];cost[r*(m+1)+k+1]=v<0&&u[b]-u[a]<(b-a)*.8?.3:v}}
+    for(let r=0;r<n;r++)for(let k=0;k<m;k++)cost[r*(m+1)+k+1]+=cost[r*(m+1)+k];
+    const S=m+1,f=new Float32Array(n*S),from=new Int8Array(n*S);for(let r=0;r<n;r++)for(let k=0;k<S;k++){let b=0,bi=0;if(r){b=1e9;for(let e=-2;e<3;e++){const p=k+e;if(p<0||p>=S)continue;const v=f[(r-1)*S+p]+Math.abs(e)*1.5;if(v<b){b=v;bi=e}}}f[r*S+k]=b+cost[r*S+k];from[r*S+k]=bi}
+    let k=0;for(let i=1;i<S;i++)if(f[(n-1)*S+i]<f[(n-1)*S+k])k=i;const o=new Float32Array(n);for(let r=n-1;r>=0;r--){o[r]=k?k*2+2:0;k+=from[r*S+k]}return o});
+  const out=(x,y)=>{const a=y/3|0,b=x/3|0;return x<cut[0][a]||w-1-x<cut[1][a]||y<cut[2][b]||h-1-y<cut[3][b]};
   // 薄い印刷（年・月・日など）が消えないように、白でない所は少し濃くする
-  for(let y=0,i=0;y<h;y++){const Y=y/B,yi=Y|0,fy=Y-yi;for(let x=0;x<w;x++,i+=4){const X=x/B,xi=X|0,fx=X-xi,j=yi*gw+xi;for(let c=0;c<3;c++){const g=bg[c],m=(g[j]*(1-fx)+g[j+1]*fx)*(1-fy)+(g[j+gw]*(1-fx)+g[j+gw+1]*fx)*fy,v=t[i+c]/m;t[i+c]=near(x,y)||v>.93?255:255*Math.pow(Math.max(0,(v-.12)/.81),1.7)}}}
+  for(let y=0,i=0;y<h;y++){const Y=y/B,yi=Y|0,fy=Y-yi;for(let x=0;x<w;x++,i+=4){const X=x/B,xi=X|0,fx=X-xi,j=yi*gw+xi,off=out(x,y)||near(x,y);for(let c=0;c<3;c++){const g=bg[c],m=(g[j]*(1-fx)+g[j+1]*fx)*(1-fy)+(g[j+gw]*(1-fx)+g[j+gw+1]*fx)*fy,v=t[i+c]/m;t[i+c]=off||v>.93?255:255*Math.pow(Math.max(0,(v-.12)/.81),1.7)}}}
   ox.putImageData(im,0,0);o.quad=p.q.flat().map(v=>+v.toFixed(3));return o};
